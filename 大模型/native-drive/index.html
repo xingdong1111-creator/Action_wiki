@@ -1,0 +1,666 @@
+<!doctype html>
+<!DOCTYPE html>
+
+<html class="no-js" lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="理想汽车 NativeDrive：Native Action Interface、离散 VQ/BAR、连续动作专家、训练期语义编辑、NAVSIM 与 Waymo E2E 结果和局限。" name="description"/>
+<link href="https://xingdong1111-creator.github.io/Action_wiki/%E5%A4%A7%E6%A8%A1%E5%9E%8B/native-drive/" rel="canonical"/>
+<link href="../" rel="prev"/>
+<link href="../../%E9%9A%8F%E7%AC%94/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.7.7" name="generator"/>
+<title>NativeDrive 论文解读：离散/连续双路线与训练期语义监督 - Action</title>
+<link href="../../assets/stylesheets/main.ec1eaa64.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.ab4e12ef.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+</head>
+<body data-md-color-accent="indigo" data-md-color-primary="indigo" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#nativedrive">
+          跳转至
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header" data-md-component="header">
+<nav aria-label="页眉" class="md-header__inner md-grid">
+<a aria-label="Action" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Action
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+
+              Kimi K3 架构分析（MoE 与 Attention）
+
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="切到深色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="切到深色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+<input aria-label="切到浅色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="切到浅色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="搜索" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="搜索" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="查找" class="md-search__options">
+<button aria-label="清空当前内容" class="md-search__icon md-icon" tabindex="-1" title="清空当前内容" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<nav aria-label="标签" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+
+
+
+
+
+  首页
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../">
+
+
+
+
+
+  大模型
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../%E9%9A%8F%E7%AC%94/">
+
+
+
+
+
+  随笔
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="导航栏" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Action" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Action
+  </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+
+
+    首页
+
+
+
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../">
+<span class="md-ellipsis">
+
+
+    大模型
+
+
+
+  </span>
+</a>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+
+
+    大模型
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item"><a class="md-nav__link" href="../k3分析/"><span class="md-ellipsis">Kimi K3 架构分析</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../being-h07/"><span class="md-ellipsis">Being-H0.7 论文解读</span></a></li>
+<li class="md-nav__item"><a class="md-nav__link" href="../self-forcing/"><span class="md-ellipsis">Self Forcing / CSF 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../distillation/"><span class="md-ellipsis">生成模型蒸馏方法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../cosmos-3/"><span class="md-ellipsis">Cosmos 3 原理学习</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../transfer-auto/"><span class="md-ellipsis">Transfer-Auto 输入输出</span></a></li><li class="md-nav__item md-nav__item--active"><input checked="" class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/><label class="md-nav__link md-nav__link--active" for="__toc" tabindex=""><span class="md-ellipsis">NativeDrive 论文解读</span><span class="md-nav__icon md-icon"></span></label><a class="md-nav__link md-nav__link--active" href="./"><span class="md-ellipsis">NativeDrive 论文解读</span></a><nav aria-label="目录" class="md-nav md-nav--secondary"><label class="md-nav__title" for="__toc"><span class="md-nav__icon md-icon"></span>目录</label><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">它到底是什么，不是什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">输入与最终输出</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#backboneencoder-free"><span class="md-ellipsis">Backbone：encoder-free 不等于没有图像嵌入</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#d-c"><span class="md-ellipsis">D 和 C 两条配置，先抓住这一张表</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#action-token"><span class="md-ellipsis">离散路线：轨迹如何变成 action token</span></a><nav aria-label="离散路线：轨迹如何变成 action token" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#1-vq"><span class="md-ellipsis">先按 1 秒分段，再做 VQ</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#bar"><span class="md-ellipsis">BAR：块间自回归，块内并行</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">连续路线：把生成专家缩成动作专家</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#driving-semantic-editing-rgb"><span class="md-ellipsis">Driving Semantic Editing：为什么生成语义图，而不是未来 RGB</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">两条路线分别怎样训练</span></a><nav aria-label="两条路线分别怎样训练" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive-d"><span class="md-ellipsis">NativeDrive-D</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive-c"><span class="md-ellipsis">NativeDrive-C</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#a-g"><span class="md-ellipsis">A 和 G 能不能互看</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#best-of-6"><span class="md-ellipsis">主要结果：单次规划与 best-of-6 必须分开看</span></a><nav aria-label="主要结果：单次规划与 best-of-6 必须分开看" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#navsim"><span class="md-ellipsis">NAVSIM</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#waymo-e2e"><span class="md-ellipsis">Waymo E2E</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">消融实验真正支持了什么</span></a><nav aria-label="消融实验真正支持了什么" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">动作表示与解码很重要</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_7"><span class="md-ellipsis">当前语义监督有效，但增益应如实看</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_8"><span class="md-ellipsis">原生集成与初始化也有贡献</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_9"><span class="md-ellipsis">论文还没有证明什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_10"><span class="md-ellipsis">和前面读的模型怎样区分</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_11"><span class="md-ellipsis">后续读论文时最值得跟踪的问题</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_12"><span class="md-ellipsis">资料来源</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="../turingpai/"><span class="md-ellipsis">TuringPAI 视觉架构</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B/"><span class="md-ellipsis">世界模型：生成式 vs JEPA</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-llm/"><span class="md-ellipsis">3D U-Net 与 LLM 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-encoder/"><span class="md-ellipsis">3D U-Net：从 300 层 CT 到 3D 卷积与 Encoder 用法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E8%B5%84%E6%96%99%E9%93%BE%E6%8E%A5/"><span class="md-ellipsis">学习资料链接收藏</span></a></li></ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle" id="__nav_3" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../../%E9%9A%8F%E7%AC%94/">
+<span class="md-ellipsis">
+
+
+    随笔
+
+
+
+  </span>
+</a>
+</div>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+
+
+    随笔
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="目录" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">它到底是什么，不是什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">输入与最终输出</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#backboneencoder-free"><span class="md-ellipsis">Backbone：encoder-free 不等于没有图像嵌入</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#d-c"><span class="md-ellipsis">D 和 C 两条配置，先抓住这一张表</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#action-token"><span class="md-ellipsis">离散路线：轨迹如何变成 action token</span></a><nav aria-label="离散路线：轨迹如何变成 action token" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#1-vq"><span class="md-ellipsis">先按 1 秒分段，再做 VQ</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#bar"><span class="md-ellipsis">BAR：块间自回归，块内并行</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">连续路线：把生成专家缩成动作专家</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#driving-semantic-editing-rgb"><span class="md-ellipsis">Driving Semantic Editing：为什么生成语义图，而不是未来 RGB</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">两条路线分别怎样训练</span></a><nav aria-label="两条路线分别怎样训练" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive-d"><span class="md-ellipsis">NativeDrive-D</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive-c"><span class="md-ellipsis">NativeDrive-C</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#a-g"><span class="md-ellipsis">A 和 G 能不能互看</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#best-of-6"><span class="md-ellipsis">主要结果：单次规划与 best-of-6 必须分开看</span></a><nav aria-label="主要结果：单次规划与 best-of-6 必须分开看" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#navsim"><span class="md-ellipsis">NAVSIM</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#waymo-e2e"><span class="md-ellipsis">Waymo E2E</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">消融实验真正支持了什么</span></a><nav aria-label="消融实验真正支持了什么" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">动作表示与解码很重要</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_7"><span class="md-ellipsis">当前语义监督有效，但增益应如实看</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_8"><span class="md-ellipsis">原生集成与初始化也有贡献</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_9"><span class="md-ellipsis">论文还没有证明什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_10"><span class="md-ellipsis">和前面读的模型怎样区分</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_11"><span class="md-ellipsis">后续读论文时最值得跟踪的问题</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_12"><span class="md-ellipsis">资料来源</span></a></li></ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset"><nav class="md-tags"><span class="md-tag">NativeDrive</span><span class="md-tag">VLA</span><span class="md-tag">自动驾驶</span><span class="md-tag">轨迹规划</span></nav><h1 id="nativedrive">NativeDrive 论文解读：离散/连续双路线与训练期语义监督</h1>
+<p>论文：<strong>NativeDrive: Native Multimodal Foundations for Autonomous Driving</strong>，理想汽车等，arXiv:2611.32216v1，2026-11-24。本文依据公开论文整理，重点核对模型输入输出、Native Action Interface、Driving Semantic Editing、训练与推理差异，以及实验结论的适用边界。</p>
+<blockquote>
+<p><strong>一句话：NativeDrive 把统一理解—生成 backbone 转成驾驶规划器；D 用“离散动作 + 训练期语义编辑”，C 用“离散监督辅助连续动作专家”，推理时都只运行选定的规划分支，不生成图像。</strong></p>
+</blockquote>
+<h2 id="_1">它到底是什么，不是什么</h2>
+<p>NativeDrive 是一个<strong>统一多模态驾驶规划框架</strong>，输出未来自车轨迹。它不是驾驶视频仿真器，也不是以生成未来视频为主要目标的世界模型。</p>
+<p>它想解决两个问题：</p>
+<ol>
+<li><strong>轨迹标签太低维。</strong>只监督未来几个 <code>(x, y, heading)</code>，对道路结构、交通参与者和空间几何提供的监督有限。</li>
+<li><strong>生成监督可能离规划太远。</strong>如果为了辅助规划而重建未来 RGB，需要学习大量纹理、光照和外观细节，这些计算与规划目标并不总是直接相关。</li>
+</ol>
+<p>论文的回答是：保留统一 backbone 的理解与生成能力，但把生成能力改造成更适合规划的形式——<strong>动作生成或结构化语义监督</strong>，而不是把未来视频生成当作必备目标。</p>
+<h2 id="_2">输入与最终输出</h2>
+<p>论文在时刻 <code>t</code> 使用上下文 <code>C_t = (I_t, u_t, s_t)</code>：</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>论文中的形式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>多路视觉 <code>I_t</code></td>
+<td>前视、前左、前右相机的当前及历史图像，间隔 0.5 秒；当前前视图为 720p，其余为 360p</td>
+</tr>
+<tr>
+<td>导航指令 <code>u_t</code></td>
+<td>文本序列化后与 system prompt 一起输入</td>
+</tr>
+<tr>
+<td>自车状态 <code>s_t</code></td>
+<td>包括速度、加速度，同样文本序列化</td>
+</tr>
+</tbody>
+</table>
+<p>最终输出为未来 <strong>5 秒、2 Hz、共 10 个 waypoint</strong>：</p>
+<pre><code class="language-text">(x_k, y_k, ψ_k)，k = 1 ... 10
+
+(x_k, y_k)：当前自车坐标系下的相对位置
+ψ_k：相对于当前自车姿态的航向
+</code></pre>
+<p>所以它的外部接口是：</p>
+<pre><code class="language-text">多路相机 + 导航文本 + 自车状态
+              ↓
+       NativeDrive
+              ↓
+       未来 5 秒自车轨迹
+</code></pre>
+<p>这里没有把 LiDAR、HD Map 或未来 RGB 列为规划推理时的必要输入。</p>
+<h2 id="backboneencoder-free">Backbone：encoder-free 不等于没有图像嵌入</h2>
+<p>NativeDrive 使用 <strong>SenseNova-U1-8B-MoT-SFT</strong> 作为策略训练 backbone。论文所说的 encoder-free，是指不依赖一个独立的大型视觉编码器：</p>
+<ul>
+<li>图像通过轻量卷积 patch embedding 进入统一模型；</li>
+<li>视觉生成可以直接预测像素空间的量；</li>
+<li>理解与生成能力共享同一个原生多模态基础，而不是外接“VLM + 独立扩散模型”。</li>
+</ul>
+<p>因此不能把它理解成“原始像素完全不经任何处理直接进 Transformer”。卷积 patch embedding 仍然存在，只是没有单独的 ViT 式视觉塔。</p>
+<h2 id="d-c">D 和 C 两条配置，先抓住这一张表</h2>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>理解专家在训练时做什么</th>
+<th>生成专家在训练时做什么</th>
+<th>推理时运行什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NativeDrive-D</strong></td>
+<td>预测离散动作 token</td>
+<td>生成当前帧语义图，提供结构监督</td>
+<td><strong>只跑离散动作策略</strong></td>
+</tr>
+<tr>
+<td><strong>NativeDrive-C</strong></td>
+<td>提供离散动作监督</td>
+<td>改造成轻量连续动作专家</td>
+<td><strong>只跑连续动作专家</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>D 和 C 是两种配置，不是“先完整训练 D，再必须把 D 变成 C”的固定三阶段流程。</strong>C 会从训练好的离散策略 checkpoint 初始化共享视觉/理解模块与 token prediction head，而连续动作专家保留来自生成专家的初始化。</p>
+<p>两条路线共同体现一个思想：<strong>推理只保留规划所需的分支，训练时用的辅助能力可以不带进部署。</strong></p>
+<h2 id="action-token">离散路线：轨迹如何变成 action token</h2>
+<h3 id="1-vq">先按 1 秒分段，再做 VQ</h3>
+<p>论文先把轨迹切成互不重叠的 1 秒片段，每段在片段起点的自车坐标系里表示局部位移与航向增量，并做归一化。</p>
+<p>随后使用 Perceiver-based encoder–decoder + VQ：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>设置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每段时长</td>
+<td>1 秒</td>
+</tr>
+<tr>
+<td>每段 VQ token 数</td>
+<td>4</td>
+</tr>
+<tr>
+<td>latent 维度</td>
+<td>512</td>
+</tr>
+<tr>
+<td>codebook 大小</td>
+<td>2048</td>
+</tr>
+<tr>
+<td>训练目标</td>
+<td>轨迹重建 + commitment loss</td>
+</tr>
+<tr>
+<td>策略训练与推理时</td>
+<td>encoder、codebook、decoder 全部冻结</td>
+</tr>
+</tbody>
+</table>
+<p>对 5 秒轨迹而言，可以直观理解为：</p>
+<pre><code class="language-text">第 1 秒：2 个 waypoint → 4 个 action token
+第 2 秒：2 个 waypoint → 4 个 action token
+...
+第 5 秒：2 个 waypoint → 4 个 action token
+
+总计：5 个 temporal block，20 个 action token
+</code></pre>
+<p><strong>4 个 token 不等于 4 个 waypoint。</strong>这里每秒对应 2 个 waypoint，4 是 VQ 对该秒运动片段的编码长度。</p>
+<h3 id="bar">BAR：块间自回归，块内并行</h3>
+<p>如果把 20 个 action token 全部逐个自回归，解码更长、误差也更容易累积。NativeDrive 使用 <strong>Blockwise Autoregressive Prediction（BAR）</strong>：</p>
+<pre><code class="language-text">先预测第 1 秒的 4 个 token（并行）
+再预测第 2 秒的 4 个 token（并行）
+...
+最后预测第 5 秒的 4 个 token（并行）
+</code></pre>
+<p>训练时，当前块读取观察上下文和之前的真实动作块；推理时则读取之前已经预测的动作块。预测出的 codebook 向量再交给冻结 decoder，重建各段运动增量并连接为未来轨迹。</p>
+<p>这条路线<strong>不是把 <code>(x, y)</code> 当自然语言数字文本来预测</strong>，而是复用理解专家的 token-prediction 接口，预测学习到的动作 codebook index。</p>
+<h2 id="_3">连续路线：把生成专家缩成动作专家</h2>
+<p>NativeDrive-C 不使用 VQ decoder 输出轨迹，而是从生成专家初始化一个轻量连续动作专家：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer 深度与 attention head 布局</td>
+<td>保留</td>
+</tr>
+<tr>
+<td>hidden width</td>
+<td>4096 → 768</td>
+</tr>
+<tr>
+<td>FFN width</td>
+<td>12288 → 3072</td>
+</tr>
+<tr>
+<td>动作输入投影</td>
+<td>3 → 768，随机初始化</td>
+</tr>
+<tr>
+<td>输出 velocity head</td>
+<td>768 → 3，随机初始化</td>
+</tr>
+<tr>
+<td>已有生成权重</td>
+<td>通过维度插值迁移</td>
+</tr>
+</tbody>
+</table>
+<p>连续动作专家使用 conditional flow matching，从 Gaussian noise 去噪归一化运动增量：</p>
+<pre><code class="language-text">L_cont = MSE(模型预测的动作 velocity, 目标动作 velocity)
+</code></pre>
+<p>推理时只运行这个连续动作专家，不再做离散 action token 解码，也不生成图像。</p>
+<h2 id="driving-semantic-editing-rgb">Driving Semantic Editing：为什么生成语义图，而不是未来 RGB</h2>
+<p>NativeDrive-D 的生成专家负责<strong>当前帧语义编辑</strong>：输入当前相机图像，输出空间对齐的语义图，用道路布局、车辆、行人等结构信息提供密集监督。</p>
+<p>它与未来视频预测的区别是：</p>
+<table>
+<thead>
+<tr>
+<th>训练辅助任务</th>
+<th>主要学习压力</th>
+<th>与规划的关系</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未来 RGB</td>
+<td>未来动态 + 纹理 + 光照 + 外观</td>
+<td>信息多，但大量细节与动作无直接关系</td>
+</tr>
+<tr>
+<td>未来语义图</td>
+<td>未来结构变化</td>
+<td>更结构化，但仍要求预测未来</td>
+</tr>
+<tr>
+<td><strong>当前语义图</strong></td>
+<td>当前道路和交通参与者几何</td>
+<td>不预测未来，重点服务当前场景理解</td>
+</tr>
+</tbody>
+</table>
+<p>语义标签由冻结的 Cityscapes-pretrained Mask2Former 离线生成，覆盖 8 个驾驶相关类别。论文还会过滤小区域与低置信度像素、将被拒绝区域涂黑，并通过人工检查过滤规则和语义图质量。</p>
+<p>其损失为像素空间 flow-velocity MSE：</p>
+<pre><code class="language-text">L_sem = MSE(预测的语义图 velocity, 目标语义图 velocity)
+</code></pre>
+<p><strong>它是训练监督，不是部署时的感知模块。</strong>规划推理不会先生成语义图，再把语义图交给另一个规划器。</p>
+<h2 id="_4">两条路线分别怎样训练</h2>
+<h3 id="nativedrive-d">NativeDrive-D</h3>
+<pre><code class="language-text">L_total = L_disc + L_sem
+
+L_disc：所有离散动作 token 的交叉熵
+L_sem ：当前语义编辑的像素 flow loss
+</code></pre>
+<p>离散动作与语义编辑共同训练 5 个 epoch。推理仅执行 BAR 离散动作解码。</p>
+<h3 id="nativedrive-c">NativeDrive-C</h3>
+<pre><code class="language-text">L_action = L_disc + L_cont
+
+L_disc：离散动作 token 交叉熵
+L_cont：连续动作空间的 flow loss
+</code></pre>
+<p>共享视觉/理解模块和 token head 从离散策略 checkpoint 初始化，连续专家从生成专家初始化，再联合训练 10 个 epoch。两个损失都会更新共享观察表示，<strong>不使用 Knowledge Insulation（KI）</strong>。推理仅执行连续去噪。</p>
+<h3 id="a-g">A 和 G 能不能互看</h3>
+<p>论文把离散动作 token 记作 <code>A</code>，把生成目标 token 记作 <code>G</code>，观察上下文记作 <code>C</code>：</p>
+<pre><code class="language-text">A → 可以读取 C
+G → 可以读取 C
+A ↔ G：不能直接互看
+C：不能读取 A 或 G
+</code></pre>
+<p>因此辅助生成目标不会直接作为 action token 的输入。两条损失仍可通过共享 backbone 和共享观察表示相互影响；C 配置还明确让离散与连续损失共同更新这些共享表示。</p>
+<h2 id="best-of-6">主要结果：单次规划与 best-of-6 必须分开看</h2>
+<h3 id="navsim">NAVSIM</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">v1 PDMS 单次</th>
+<th style="text-align: right;">v1 best-of-6</th>
+<th style="text-align: right;">v2 EPDMS 单次</th>
+<th style="text-align: right;">v2 best-of-6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NativeDrive-C</td>
+<td style="text-align: right;">88.4</td>
+<td style="text-align: right;">91.1</td>
+<td style="text-align: right;">88.1</td>
+<td style="text-align: right;">91.0</td>
+</tr>
+<tr>
+<td>NativeDrive-D</td>
+<td style="text-align: right;"><strong>88.8</strong></td>
+<td style="text-align: right;"><strong>93.8</strong></td>
+<td style="text-align: right;"><strong>88.5</strong></td>
+<td style="text-align: right;"><strong>93.3</strong></td>
+</tr>
+</tbody>
+</table>
+<p>D 在论文列出的、没有额外驾驶领域 backbone 预训练的统一模型 SFT 对比中表现突出，但不能据此写成“所有方法中的绝对 SOTA”。</p>
+<p><strong>best-of-6 使用每个场景的指标结果做 oracle 选择。</strong>它评估采样上限，不等于一个部署策略能自动知道哪条轨迹最好。C 的 best-of-6 使用 6 个 Gaussian 初始化和 10 个 Euler steps；D 使用不同的采样温度、top-p 等设置。</p>
+<h3 id="waymo-e2e">Waymo E2E</h3>
+<p>NativeDrive-C 的结果：</p>
+<table>
+<thead>
+<tr>
+<th>数据划分</th>
+<th style="text-align: right;">ADE@3s</th>
+<th style="text-align: right;">ADE@5s</th>
+<th style="text-align: right;">RFS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation</td>
+<td style="text-align: right;">1.12 m</td>
+<td style="text-align: right;">2.45 m</td>
+<td style="text-align: right;">7.95</td>
+</tr>
+<tr>
+<td>Test</td>
+<td style="text-align: right;">1.26 m</td>
+<td style="text-align: right;">2.70 m</td>
+<td style="text-align: right;">7.86</td>
+</tr>
+</tbody>
+</table>
+<p>相对于离散 action-only planning，C 的 ADE@5s 在 validation / test 上分别下降 0.32 / 0.35 m，RFS 分别提高 0.06 / 0.11。论文将其作为离散监督帮助连续规划的证据。</p>
+<h2 id="_5">消融实验真正支持了什么</h2>
+<h3 id="_6">动作表示与解码很重要</h3>
+<ul>
+<li>Learned VQ：88.11 PDMS；Cluster：86.59；FAST：83.89；Text XY：82.56。</li>
+<li>BAR 相比逐 token AR 有提升，而且动作序列越长，优势越明显。</li>
+<li>但更好的轨迹重建不保证更好的规划；增加 token 预算或 RVQ 也可能降低 PDMS。</li>
+</ul>
+<p>所以不能简单总结成“VQ 越细、token 越多越好”。</p>
+<h3 id="_7">当前语义监督有效，但增益应如实看</h3>
+<table>
+<thead>
+<tr>
+<th>训练辅助方式</th>
+<th style="text-align: right;">PDMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Action-only</td>
+<td style="text-align: right;">88.11</td>
+</tr>
+<tr>
+<td>Future image</td>
+<td style="text-align: right;">88.40</td>
+</tr>
+<tr>
+<td>Future semantics</td>
+<td style="text-align: right;">88.67</td>
+</tr>
+<tr>
+<td><strong>Current semantic editing</strong></td>
+<td style="text-align: right;"><strong>88.82</strong></td>
+</tr>
+</tbody>
+</table>
+<p>当前语义编辑在这组对比中最好，说明结构化、当前场景监督更适合作为规划辅助任务。论文还报告多种 seed 下当前语义编辑为 <code>88.64±0.19</code>，action-only 为 <code>88.23±0.13</code>，但增益仍应理解为约零点几分，而不是数量级变化。</p>
+<h3 id="_8">原生集成与初始化也有贡献</h3>
+<ul>
+<li>原生生成能力用于当前语义编辑：88.82；扩展视觉词表或外接扩散模块的对应结果均为 88.28。</li>
+<li>生成预训练初始化：88.82；随机初始化：88.48。</li>
+<li>Continuous-only：84.44；加入离散监督且不用 KI：88.00；再加入离散策略初始化：88.40。</li>
+</ul>
+<p>这些结果支持“复用统一 backbone”和“离散监督辅助连续策略”，但并不意味着任意外接生成模块都一定更差；它主要证明的是论文这套设置中的相对收益。</p>
+<h2 id="_9">论文还没有证明什么</h2>
+<ol>
+<li><strong>没有闭环驾驶证明。</strong>主要是 NAVSIM、Waymo E2E 的规划指标，不能等同于真实闭环安全性。</li>
+<li><strong>没有充分的车端部署数据。</strong>论文没有系统给出实时延迟、显存和车载部署结果。</li>
+<li><strong>best-of-6 不是可直接部署的单次输出。</strong>它依赖 oracle 选择。</li>
+<li><strong>语义伪标签和生成结果仍有错误。</strong>小物体、边界、类别和未来几何都可能不准确。</li>
+<li><strong>代码状态需要区分。</strong>论文写的是 “Code will be released”，不能把第三方仓库当作已发布官方实现。</li>
+</ol>
+<p>因此，这篇论文最有价值的地方不是“又一个更大的驾驶模型”，而是展示了一种能力复用方式：<strong>生成能力不一定非要生成视频，也可以转成动作解码能力或训练期结构监督。</strong></p>
+<h2 id="_10">和前面读的模型怎样区分</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>推理时的主要产物</th>
+<th>生成能力在这里的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NativeDrive</strong></td>
+<td>未来自车轨迹</td>
+<td>D：训练期语义监督；C：连续动作生成</td>
+</tr>
+<tr>
+<td><strong>Transfer-Auto</strong></td>
+<td>多目 RGB 视频，可选 LiDAR</td>
+<td>双向生成传感器观测，用于离线数据合成</td>
+</tr>
+<tr>
+<td><strong>Sim-Auto</strong></td>
+<td>流式多目 RGB，可选 LiDAR</td>
+<td>因果 few-step 生成，用于闭环仿真</td>
+</tr>
+</tbody>
+</table>
+<p>NativeDrive 的“规划推理不生成图像”与一些 world-action 模型的“训练时使用未来监督、推理时只读动作”有相似工程动机，但它们的具体架构、训练目标和输出并不相同，不能直接混称。</p>
+<h2 id="_11">后续读论文时最值得跟踪的问题</h2>
+<ol>
+<li>冻结 VQ tokenizer 是否限制了不同驾驶风格和长尾动作的表示能力？</li>
+<li>当前语义监督在跨城市、恶劣天气和传感器域偏移下是否仍然稳定？</li>
+<li>C 的连续专家为什么能从离散监督受益，收益来自共享表示、初始化还是联合优化？</li>
+<li>如果加入闭环评价、延迟和内存约束，D 与 C 哪条路线更有实际部署优势？</li>
+<li>官方代码发布后，attention mask、权重插值和训练数据构造是否与论文完全一致？</li>
+</ol>
+<h2 id="_12">资料来源</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2611.32216">NativeDrive: Native Multimodal Foundations for Autonomous Driving — arXiv:2611.32216</a></li>
+<li><a href="https://arxiv.org/html/2611.32216">论文 HTML 全文</a></li>
+<li><a href="https://github.com/LiAutoAD">LiAutoAD 官方 GitHub 组织</a></li>
+</ul>
+<p>论文版本：v1，公开资料核验日期：2026-12-16。</p></article>
+</div>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  回到页面顶部
+</button>
+</main>
+<footer class="md-footer">
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+
+
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+<script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+<script src="../../javascripts/mathjax.js"></script>
+<script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
