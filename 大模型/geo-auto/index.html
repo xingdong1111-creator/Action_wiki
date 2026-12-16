@@ -1,0 +1,725 @@
+<!doctype html>
+<!DOCTYPE html>
+
+<html class="no-js" lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="小鹏汽车 GeoAuto：输出级几何监督、point map、class-agnostic occupancy、scene flow、Flow-GRPO，以及零额外推理成本的证据与边界。" name="description"/>
+<link href="https://xingdong1111-creator.github.io/Action_wiki/%E5%A4%A7%E6%A8%A1%E5%9E%8B/geo-auto/" rel="canonical"/>
+<link href="../" rel="prev"/>
+<link href="../../%E9%9A%8F%E7%AC%94/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.7.7" name="generator"/>
+<title>GeoAuto 论文解读：把 3D 几何当作训练监督，而不是推理输入 - Action</title>
+<link href="../../assets/stylesheets/main.ec1eaa64.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.ab4e12ef.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+</head>
+<body data-md-color-accent="indigo" data-md-color-primary="indigo" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#geoauto-3d">
+          跳转至
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header" data-md-component="header">
+<nav aria-label="页眉" class="md-header__inner md-grid">
+<a aria-label="Action" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Action
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+
+              Kimi K3 架构分析（MoE 与 Attention）
+
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="切到深色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="切到深色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+<input aria-label="切到浅色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="切到浅色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="搜索" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="搜索" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="查找" class="md-search__options">
+<button aria-label="清空当前内容" class="md-search__icon md-icon" tabindex="-1" title="清空当前内容" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<nav aria-label="标签" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+
+
+
+
+
+  首页
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../">
+
+
+
+
+
+  大模型
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../%E9%9A%8F%E7%AC%94/">
+
+
+
+
+
+  随笔
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="导航栏" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Action" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Action
+  </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+
+
+    首页
+
+
+
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../">
+<span class="md-ellipsis">
+
+
+    大模型
+
+
+
+  </span>
+</a>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+
+
+    大模型
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item"><a class="md-nav__link" href="../k3分析/"><span class="md-ellipsis">Kimi K3 架构分析</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../being-h07/"><span class="md-ellipsis">Being-H0.7 论文解读</span></a></li>
+<li class="md-nav__item"><a class="md-nav__link" href="../self-forcing/"><span class="md-ellipsis">Self Forcing / CSF 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../distillation/"><span class="md-ellipsis">生成模型蒸馏方法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../cosmos-3/"><span class="md-ellipsis">Cosmos 3 原理学习</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../transfer-auto/"><span class="md-ellipsis">Transfer-Auto 输入输出</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../native-drive/"><span class="md-ellipsis">NativeDrive 论文解读</span></a></li><li class="md-nav__item md-nav__item--active"><input checked="" class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/><label class="md-nav__link md-nav__link--active" for="__toc" tabindex=""><span class="md-ellipsis">GeoAuto 论文解读</span><span class="md-nav__icon md-icon"></span></label><a class="md-nav__link md-nav__link--active" href="./"><span class="md-ellipsis">GeoAuto 论文解读</span></a><nav aria-label="目录" class="md-nav md-nav--secondary"><label class="md-nav__title" for="__toc"><span class="md-nav__icon md-icon"></span>目录</label><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">这篇论文到底想解决什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">最终输入输出仍然是轨迹规划</span></a><nav aria-label="最终输入输出仍然是轨迹规划" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#without-ego-status"><span class="md-ellipsis">without ego status 不等于完全没有自车状态</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">三个专家：理解、占据、动作</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">训练时增加的三类几何输出</span></a><nav aria-label="训练时增加的三类几何输出" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#1-point-map-3d"><span class="md-ellipsis">1. Point map：每个像素对应哪个 3D 点</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#2-class-agnostic-occupancy"><span class="md-ellipsis">2. Class-agnostic occupancy：空间哪里被占据</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#3-scene-flow"><span class="md-ellipsis">3. Scene flow：这些占据空间接下来往哪动</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">总损失与训练方式</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">训练后到底删除什么，保留什么</span></a><nav aria-label="训练后到底删除什么，保留什么" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_7"><span class="md-ellipsis">删除的三个几何解码头</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_8"><span class="md-ellipsis">保留的主体</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#rl"><span class="md-ellipsis">RL 后训练：只更新动作专家</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_9"><span class="md-ellipsis">结果：哪些指标确实提升了</span></a><nav aria-label="结果：哪些指标确实提升了" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#nuscenes-ego-status"><span class="md-ellipsis">nuScenes：不使用实测 ego status</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#bench2drive-carla"><span class="md-ellipsis">Bench2Drive：闭环 CARLA</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#navsim-v11-rl-best-of-n"><span class="md-ellipsis">NAVSIM v1.1：无 RL、无 best-of-N</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_10"><span class="md-ellipsis">最关键的消融：几何到底该从哪进</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_11"><span class="md-ellipsis">组件消融：增益来自哪里</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#class-agnostic-vision-encoder"><span class="md-ellipsis">为什么强调 class-agnostic 和全量训练 vision encoder</span></a><nav aria-label="为什么强调 class-agnostic 和全量训练 vision encoder" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#class-agnostic-semantic-occupancy"><span class="md-ellipsis">Class-agnostic 比 semantic occupancy 更合适</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#vision-encoder"><span class="md-ellipsis">冻结 vision encoder 会明显削弱收益</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_12"><span class="md-ellipsis">学出来的几何质量怎么样</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive"><span class="md-ellipsis">和 NativeDrive 的区别</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_13"><span class="md-ellipsis">这篇论文的边界</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_14"><span class="md-ellipsis">资料来源</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="../turingpai/"><span class="md-ellipsis">TuringPAI 视觉架构</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B/"><span class="md-ellipsis">世界模型：生成式 vs JEPA</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-llm/"><span class="md-ellipsis">3D U-Net 与 LLM 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-encoder/"><span class="md-ellipsis">3D U-Net：从 300 层 CT 到 3D 卷积与 Encoder 用法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E8%B5%84%E6%96%99%E9%93%BE%E6%8E%A5/"><span class="md-ellipsis">学习资料链接收藏</span></a></li></ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle" id="__nav_3" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../../%E9%9A%8F%E7%AC%94/">
+<span class="md-ellipsis">
+
+
+    随笔
+
+
+
+  </span>
+</a>
+</div>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+
+
+    随笔
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="目录" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">这篇论文到底想解决什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">最终输入输出仍然是轨迹规划</span></a><nav aria-label="最终输入输出仍然是轨迹规划" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#without-ego-status"><span class="md-ellipsis">without ego status 不等于完全没有自车状态</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">三个专家：理解、占据、动作</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">训练时增加的三类几何输出</span></a><nav aria-label="训练时增加的三类几何输出" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#1-point-map-3d"><span class="md-ellipsis">1. Point map：每个像素对应哪个 3D 点</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#2-class-agnostic-occupancy"><span class="md-ellipsis">2. Class-agnostic occupancy：空间哪里被占据</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#3-scene-flow"><span class="md-ellipsis">3. Scene flow：这些占据空间接下来往哪动</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">总损失与训练方式</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">训练后到底删除什么，保留什么</span></a><nav aria-label="训练后到底删除什么，保留什么" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_7"><span class="md-ellipsis">删除的三个几何解码头</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_8"><span class="md-ellipsis">保留的主体</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#rl"><span class="md-ellipsis">RL 后训练：只更新动作专家</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_9"><span class="md-ellipsis">结果：哪些指标确实提升了</span></a><nav aria-label="结果：哪些指标确实提升了" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#nuscenes-ego-status"><span class="md-ellipsis">nuScenes：不使用实测 ego status</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#bench2drive-carla"><span class="md-ellipsis">Bench2Drive：闭环 CARLA</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#navsim-v11-rl-best-of-n"><span class="md-ellipsis">NAVSIM v1.1：无 RL、无 best-of-N</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_10"><span class="md-ellipsis">最关键的消融：几何到底该从哪进</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_11"><span class="md-ellipsis">组件消融：增益来自哪里</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#class-agnostic-vision-encoder"><span class="md-ellipsis">为什么强调 class-agnostic 和全量训练 vision encoder</span></a><nav aria-label="为什么强调 class-agnostic 和全量训练 vision encoder" class="md-nav"><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#class-agnostic-semantic-occupancy"><span class="md-ellipsis">Class-agnostic 比 semantic occupancy 更合适</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#vision-encoder"><span class="md-ellipsis">冻结 vision encoder 会明显削弱收益</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="#_12"><span class="md-ellipsis">学出来的几何质量怎么样</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#nativedrive"><span class="md-ellipsis">和 NativeDrive 的区别</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_13"><span class="md-ellipsis">这篇论文的边界</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_14"><span class="md-ellipsis">资料来源</span></a></li></ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset"><nav class="md-tags"><span class="md-tag">GeoAuto</span><span class="md-tag">VLA</span><span class="md-tag">自动驾驶</span><span class="md-tag">几何监督</span></nav><h1 id="geoauto-3d">GeoAuto 论文解读：把 3D 几何当作训练监督，而不是推理输入</h1>
+<p>论文：<strong>GeoAuto: Output-Level Geometry Supervision for Driving VLAs</strong>，小鹏汽车等，arXiv:2612.15210v1，2026-12-09。本文依据公开论文整理，重点解释 output-level geometry、三类几何监督、训练后删除哪些模块，以及实验是否真正支持“零推理成本”。</p>
+<blockquote>
+<p><strong>一句话：GeoAuto 不把 LiDAR、深度图或外部 3D 特征塞给规划模型，而是在训练时要求模型从自己的 token 预测点图、占据和 scene flow；训练后删除几何 head，让视觉表示自己学会 3D，推理仍是纯相机 VLA。</strong></p>
+</blockquote>
+<h2 id="_1">这篇论文到底想解决什么</h2>
+<p>驾驶 VLA 通常从 2D 图像—文本预训练的 VLM 出发。它会识别车辆、道路和文字，却未必知道：</p>
+<ul>
+<li>前车到底离自己多少米；</li>
+<li>左侧空隙能否容纳自车；</li>
+<li>被遮挡区域是否可能有物体；</li>
+<li>其他交通参与者正在向哪里运动。</li>
+</ul>
+<p>已有方法通常在两个位置补几何：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>怎么做</th>
+<th>论文认为的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Input-level</strong></td>
+<td>把 LiDAR、深度或 3D 位置编码作为输入</td>
+<td>需要额外传感器/深度模型，规划器可能忽略这些输入</td>
+</tr>
+<tr>
+<td><strong>Feature-level</strong></td>
+<td>把冻结 3D foundation model 的特征融合进来</td>
+<td>外部模型留在推理链路，特征存在域差和尺度问题</td>
+</tr>
+<tr>
+<td><strong>Output-level（GeoAuto）</strong></td>
+<td>要求模型从自己的 token 预测几何</td>
+<td>训练成本增加，但推理时可以删除几何 head</td>
+</tr>
+</tbody>
+</table>
+<p>核心区别是：<strong>GeoAuto 不是“获得几何”，而是“被迫学会几何”。</strong></p>
+<h2 id="_2">最终输入输出仍然是轨迹规划</h2>
+<p>模型每个时刻接收：</p>
+<ul>
+<li>当前环视相机图像；</li>
+<li>导航命令；</li>
+<li>可选的实测 ego status，例如速度和加速度。</li>
+</ul>
+<p>输出是当前自车坐标系中的一串未来 pose：</p>
+<pre><code class="language-text">τ = {(x_k, y_k, ψ_k)}，k = 1 ... H
+
+每个动作先表示为归一化的逐步增量：
+a_k = (Δx_k, Δy_k, Δψ_k)
+</code></pre>
+<p>动作专家使用 conditional flow matching，从 Gaussian noise 经过 <strong>10 个 Euler steps</strong> 生成轨迹。理解前缀和 occupancy-expert tokens 只编码一次，其 K/V cache 在所有去噪步中复用。</p>
+<h3 id="without-ego-status">without ego status 不等于完全没有自车状态</h3>
+<p>论文重点评估不给实测 ego status 的设置。此时不是简单删掉状态概念，而是：</p>
+<pre><code class="language-text">不给模型实测速度/加速度
+→ 使用模型自己的 ego query 预测状态
+→ 动作专家根据这个估计状态规划
+</code></pre>
+<p>因此它考察的是“不依赖实测 ego status 捷径”，不是不需要自车运动信息。</p>
+<h2 id="_3">三个专家：理解、占据、动作</h2>
+<p>GeoAuto 基于 UniDriveVLA 的 MoT 架构，初始化自其 stage-1 checkpoint，即经过驾驶 QA 微调的 <strong>Qwen3-VL-2B</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>专家</th>
+<th>输入与作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Understanding expert（U）</strong></td>
+<td>Qwen3-VL 处理导航、ego status 文本和各视角 SigLIP-2 图像 token</td>
+</tr>
+<tr>
+<td><strong>Occupancy expert（O）</strong></td>
+<td>处理 25×25 个可学习 BEV occupancy queries，共 625 个，再加 1 个 ego query</td>
+</tr>
+<tr>
+<td><strong>Action expert（A）</strong></td>
+<td>处理 noisy action tokens，通过 flow matching 输出轨迹</td>
+</tr>
+</tbody>
+</table>
+<p>O 和 A 的 hidden size 都是 1024。occupancy queries 替换了 UniDriveVLA 原来的稀疏 detection、map 和 motion queries，所以<strong>推理 token 数没有增加</strong>。</p>
+<p>其 block-causal 关系为：</p>
+<pre><code class="language-text">U：内部按因果方式读取，不能看后面的 O / A
+O：可以读取完整 U，也能互相读取
+A：可以读取 U、O 和自身动作序列
+</code></pre>
+<p>它们通过 masked joint self-attention 交互，而不是额外串接一个独立感知模型。</p>
+<h2 id="_4">训练时增加的三类几何输出</h2>
+<p>“Output-level”指<strong>训练时增加辅助输出和损失</strong>，不是说部署时还要把这些几何结果输出给用户。</p>
+<h3 id="1-point-map-3d">1. Point map：每个像素对应哪个 3D 点</h3>
+<p>Point head 从理解专家第 4、14、24 层的图像 token hidden states 取特征，经 DPT-style decoder 恢复到 <code>544×960</code>，为每个像素预测：</p>
+<ul>
+<li>LiDAR 坐标系中的 3D 点 <code>(X, Y, Z)</code>；</li>
+<li>一个预测置信度。</li>
+</ul>
+<p>这让图像 token 必须包含米制几何，而不只是“这里有一辆车”的语义。</p>
+<p>监督目标来源：</p>
+<ul>
+<li>Bench2Drive：仿真器 depth camera；</li>
+<li>nuScenes：LiDAR 投影深度，并用 VGGT-Ω 在离线阶段辅助稠密化，尺度由 LiDAR 校验；</li>
+<li>天空像素被设为 60 m 的远距离上限。</li>
+</ul>
+<p><strong>VGGT-Ω 只用于离线构造训练标签，不进入推理。</strong>损失由置信度加权的 3D 点回归和深度一致性项组成。</p>
+<h3 id="2-class-agnostic-occupancy">2. Class-agnostic occupancy：空间哪里被占据</h3>
+<p>Occupancy expert 的 625 个 query 先形成 BEV latent，再由训练期 occupancy head 解码为：</p>
+<pre><code class="language-text">200 × 200 × 16 的 3D occupancy volume
+
+横向 / 纵向：[-51.2, 51.2] m
+高度：[-5, 3] m
+分辨率：0.512 × 0.512 × 0.5 m
+</code></pre>
+<p>目标构造很直接：当前 LiDAR sweep 中，只要 voxel 内有至少一个 LiDAR return，就记为 occupied。损失是正类加权 BCE，正类权重为 10。</p>
+<p>它不关心 voxel 是车、人还是墙，只关心<strong>空间是否被占据</strong>。这与 point map 互补：</p>
+<ul>
+<li>point map：像素对齐、米制，但主要覆盖可见表面；</li>
+<li>occupancy：较粗，但提供 360° BEV 结构，包括遮挡和视野外区域。</li>
+</ul>
+<h3 id="3-scene-flow">3. Scene flow：这些占据空间接下来往哪动</h3>
+<p>同一个 occupancy queries 还接一个 scene-flow head，预测每个 occupied voxel 到下一 keyframe（0.5 秒后）的 3D 位移。</p>
+<p>目标来自 3D boxes：</p>
+<pre><code class="language-text">box 内的 LiDAR 点 → 继承该 box 的刚体运动
+box 外的点 → flow 设为 0
+同一 occupied voxel 内 → 对点 flow 取平均
+</code></pre>
+<p>静态与动态 voxel 分别归一化损失，动态项固定占 75%。这样模型不仅学习“哪里有东西”，还要学习“它正在往哪里运动”。</p>
+<h2 id="_5">总损失与训练方式</h2>
+<pre><code class="language-text">L = L_plan
+  + 0.5 × L_point
+  + 1.0 × L_occ
+  + λ_f × L_flow
+  + λ_ar × L_QA
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>L_plan</code>：动作 flow-matching loss，再加反归一化 waypoint loss；</li>
+<li><code>L_point</code>：point map 与深度一致性；</li>
+<li><code>L_occ</code>：class-agnostic occupancy BCE；</li>
+<li><code>L_flow</code>：静态/动态 scene-flow 回归；</li>
+<li><code>L_QA</code>：驾驶与通用视觉问答的 next-token loss，用于保留语言能力。</li>
+</ul>
+<p>训练时：</p>
+<ul>
+<li><strong>vision encoder 全量训练</strong>；</li>
+<li>语言模型使用 LoRA，rank 64、alpha 128；</li>
+<li>occupancy/action experts 与所有 heads 全量训练；</li>
+<li>几何梯度既通过 occupancy expert，也通过理解专家传到 vision encoder。</li>
+</ul>
+<h2 id="_6">训练后到底删除什么，保留什么</h2>
+<p>这是最容易读错的地方。</p>
+<h3 id="_7">删除的三个几何解码头</h3>
+<pre><code class="language-text">Point head
+Occupancy decoder head
+Scene-flow decoder head
+</code></pre>
+<h3 id="_8">保留的主体</h3>
+<pre><code class="language-text">Understanding expert
+Occupancy expert + 625 个 BEV query + ego query
+Action expert
+</code></pre>
+<p>也就是说，<strong>occupancy expert 并没有被删除</strong>。推理时不再解码出显式 occupancy map，但它的 token 仍作为学习到的 BEV 表示，供动作专家读取。</p>
+<p>所以“没有额外推理成本”的准确含义是：</p>
+<ul>
+<li>不需要 LiDAR 或外部深度/3D 模型；</li>
+<li>不运行三个训练期几何解码头；</li>
+<li>推理输入和 token 数与所替换的 base VLA 相同；</li>
+<li>不是说训练也便宜，也不是把整个模型缩成只有 VLM + action head。</li>
+</ul>
+<h2 id="rl">RL 后训练：只更新动作专家</h2>
+<p>模仿学习不会直接惩罚碰撞，因此论文还用 Flow-GRPO 微调 flow-matching action expert：</p>
+<ul>
+<li>每个场景采样 8 条轨迹；</li>
+<li>用组内相对奖励计算 advantage；</li>
+<li>nuScenes reward 包含 L2、碰撞，以及倒退/静止时起步等惩罚；</li>
+<li>rollout 时不给 ground-truth ego status；</li>
+<li><strong>只更新 action expert，几何感知表示保持冻结。</strong></li>
+</ul>
+<p>因此 RL 的作用主要是进一步改善规划，不是重新训练几何标签或再增加一个部署分支。</p>
+<h2 id="_9">结果：哪些指标确实提升了</h2>
+<h3 id="nuscenes-ego-status">nuScenes：不使用实测 ego status</h3>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>模型</th>
+<th style="text-align: right;">Avg. L2 ↓</th>
+<th style="text-align: right;">Avg. Collision ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-P3</td>
+<td>GeoAuto</td>
+<td style="text-align: right;">0.50 m</td>
+<td style="text-align: right;">0.11%</td>
+</tr>
+<tr>
+<td>ST-P3</td>
+<td>GeoAuto + RL</td>
+<td style="text-align: right;"><strong>0.49 m</strong></td>
+<td style="text-align: right;"><strong>0.09%</strong></td>
+</tr>
+<tr>
+<td>UniAD</td>
+<td>GeoAuto</td>
+<td style="text-align: right;">0.91 m</td>
+<td style="text-align: right;">0.29%</td>
+</tr>
+<tr>
+<td>UniAD</td>
+<td>GeoAuto + RL</td>
+<td style="text-align: right;"><strong>0.89 m</strong></td>
+<td style="text-align: right;"><strong>0.27%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>论文报告这些是该设置下所有对比方法中最低的 L2，以及 VLA 中较低的碰撞率。即使没有 RL，GeoAuto 也优于使用相同 backbone 的 UniDriveVLA 和 VLGA。</p>
+<h3 id="bench2drive-carla">Bench2Drive：闭环 CARLA</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">Driving Score ↑</th>
+<th style="text-align: right;">Success Rate ↑</th>
+<th style="text-align: right;">Efficiency ↑</th>
+<th style="text-align: right;">Comfort ↑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UniDriveVLA</td>
+<td style="text-align: right;">78.37</td>
+<td style="text-align: right;">51.82%</td>
+<td style="text-align: right;">198.86</td>
+<td style="text-align: right;">11.78</td>
+</tr>
+<tr>
+<td>VLGA</td>
+<td style="text-align: right;">79.08</td>
+<td style="text-align: right;"><strong>52.73%</strong></td>
+<td style="text-align: right;">194.63</td>
+<td style="text-align: right;">13.06</td>
+</tr>
+<tr>
+<td><strong>GeoAuto</strong></td>
+<td style="text-align: right;"><strong>79.69</strong></td>
+<td style="text-align: right;">50.91%</td>
+<td style="text-align: right;"><strong>200.10</strong></td>
+<td style="text-align: right;">8.97</td>
+</tr>
+</tbody>
+</table>
+<p>GeoAuto 的 DS 和 Efficiency 最高，但 <strong>SR 并不是最高，Comfort 也偏低</strong>。论文明确说舒适性不是该方法优化的目标，因此不能只摘 DS 就说所有维度都最好。</p>
+<h3 id="navsim-v11-rl-best-of-n">NAVSIM v1.1：无 RL、无 best-of-N</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">PDMS ↑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen-Drive-1.0，不使用 reasoning</td>
+<td style="text-align: right;">87.8</td>
+</tr>
+<tr>
+<td>Qwen-Drive-1.0，使用 reasoning</td>
+<td style="text-align: right;">88.2</td>
+</tr>
+<tr>
+<td><strong>GeoAuto</strong></td>
+<td style="text-align: right;"><strong>88.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这里每个场景只输出一条轨迹，没有 RL，也没有用 GT 分数做 best-of-N 选择，和 NativeDrive 的 best-of-6 口径不同。</p>
+<h2 id="_10">最关键的消融：几何到底该从哪进</h2>
+<p>论文在同一个 occupancy + scene-flow 模型上，分别加入像素级几何：</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th style="text-align: right;">L2，无 ego ↓</th>
+<th style="text-align: right;">有 ego ↓</th>
+<th style="text-align: right;">延迟 ↓</th>
+<th style="text-align: right;">显存 ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>不额外加入</td>
+<td style="text-align: right;">0.517</td>
+<td style="text-align: right;">0.361</td>
+<td style="text-align: right;">514 ms</td>
+<td style="text-align: right;">6.4 GB</td>
+</tr>
+<tr>
+<td>Input：SpaceDrive 式深度位置编码</td>
+<td style="text-align: right;">0.541</td>
+<td style="text-align: right;">0.365</td>
+<td style="text-align: right;">705 ms</td>
+<td style="text-align: right;">12.7 GB</td>
+</tr>
+<tr>
+<td>Feature：融合冻结 VGGT 特征</td>
+<td style="text-align: right;">0.524</td>
+<td style="text-align: right;">0.364</td>
+<td style="text-align: right;">832 ms</td>
+<td style="text-align: right;">11.2 GB</td>
+</tr>
+<tr>
+<td><strong>Output：point-map 监督</strong></td>
+<td style="text-align: right;"><strong>0.502</strong></td>
+<td style="text-align: right;"><strong>0.351</strong></td>
+<td style="text-align: right;"><strong>514 ms</strong></td>
+<td style="text-align: right;"><strong>6.4 GB</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这组结果支持论文最重要的结论：</p>
+<ul>
+<li>两种外部注入方式不但没有改善规划，还增加了 37%～62% 延迟和大量显存；</li>
+<li>output-level point-map 同时改善规划和部署成本；</li>
+<li>但这是一组特定 backbone、数据和训练 schedule 下的受控比较，不能推广成“所有输入/特征级几何方法都无效”。</li>
+</ul>
+<h2 id="_11">组件消融：增益来自哪里</h2>
+<table>
+<thead>
+<tr>
+<th>逐步加入的组件</th>
+<th style="text-align: right;">无 ego Avg. L2 ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅 planning loss</td>
+<td style="text-align: right;">0.564</td>
+</tr>
+<tr>
+<td>+ class-agnostic occupancy</td>
+<td style="text-align: right;">0.519</td>
+</tr>
+<tr>
+<td>+ scene flow</td>
+<td style="text-align: right;">0.517</td>
+</tr>
+<tr>
+<td>+ point map</td>
+<td style="text-align: right;">0.502</td>
+</tr>
+<tr>
+<td>+ Flow-GRPO</td>
+<td style="text-align: right;">0.489</td>
+</tr>
+</tbody>
+</table>
+<p>可以读出：</p>
+<ul>
+<li><strong>Occupancy 的增益最大</strong>；</li>
+<li>scene flow 在这组平均指标上增益较小，主要帮助更长时间范围；</li>
+<li>point map 在 occupancy 之外继续提供像素级几何监督；</li>
+<li>RL 在此基础上继续降低误差，但不是几何监督本身的一部分。</li>
+</ul>
+<h2 id="class-agnostic-vision-encoder">为什么强调 class-agnostic 和全量训练 vision encoder</h2>
+<h3 id="class-agnostic-semantic-occupancy">Class-agnostic 比 semantic occupancy 更合适</h3>
+<p>把 class-agnostic occupancy 换成 18-class semantic occupancy 后，L2 从 0.502 变为 0.526。</p>
+<p>论文的解释是：VLM 已经擅长物体类别，真正缺的是米制空间结构；语义 occupancy 会把容量重新花在学习类别上。</p>
+<p>不过两个版本同时改变了标签来源和 decoder，因此严格来说，这是“整套语义监督方案”和“整套几何监督方案”的比较，不是只改变一个类别开关。</p>
+<h3 id="vision-encoder">冻结 vision encoder 会明显削弱收益</h3>
+<p>冻结 vision encoder 后，L2 从 0.502 变为 0.528，几何目标保留的增益不足 60%。</p>
+<p>这说明 output-level supervision 的重点不只是多几个 loss，而是<strong>让几何梯度真正改变视觉编码器和规划所读取的语言层</strong>。只训练后面的 adapter，无法充分补回视觉编码阶段缺失的几何信息。</p>
+<h2 id="_12">学出来的几何质量怎么样</h2>
+<p>虽然 point head 会被删除，可以用它评估视觉 token 是否真正学到米制几何。</p>
+<p>论文报告，在 nuScenes 单 sweep LiDAR 评价上：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">AbsRel ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depth Anything 3，zero-shot</td>
+<td style="text-align: right;">0.266</td>
+</tr>
+<tr>
+<td>VGGT-Ω，zero-shot</td>
+<td style="text-align: right;">0.188</td>
+</tr>
+<tr>
+<td><strong>GeoAuto point head</strong></td>
+<td style="text-align: right;"><strong>0.173</strong></td>
+</tr>
+</tbody>
+</table>
+<p>这说明 GeoAuto 的视觉表示已经包含较准确的米制几何，甚至超过了用于离线稠密化标签的 VGGT-Ω。但基线是 zero-shot，论文也明确说这不是在排名通用几何模型，只用于证明规划模型的视觉 token 确实学到了几何。</p>
+<h2 id="nativedrive">和 NativeDrive 的区别</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>训练辅助监督</th>
+<th>推理时的主要输出</th>
+<th>外部几何模型是否参与推理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NativeDrive-D</strong></td>
+<td>当前帧语义图 + 离散动作</td>
+<td>离散 action token 解码成轨迹</td>
+<td>不生成图像</td>
+</tr>
+<tr>
+<td><strong>NativeDrive-C</strong></td>
+<td>离散 + 连续动作损失</td>
+<td>连续 flow matching 轨迹</td>
+<td>不生成图像</td>
+</tr>
+<tr>
+<td><strong>GeoAuto</strong></td>
+<td>米制 point map、class-agnostic occupancy、scene flow</td>
+<td>连续 flow matching 轨迹</td>
+<td>不需要 LiDAR、VGGT 或几何 head</td>
+</tr>
+</tbody>
+</table>
+<p>相同点是都把一些分支只放在训练期；不同点是 GeoAuto 更关心<strong>显式米制 3D 与运动监督</strong>，NativeDrive 更关心<strong>语义结构监督与动作接口复用</strong>。</p>
+<h2 id="_13">这篇论文的边界</h2>
+<ol>
+<li><strong>训练并不零成本。</strong>需要 LiDAR、3D boxes、离线深度稠密化、三类 head 和额外训练计算。</li>
+<li><strong>纯相机指推理，不指训练数据。</strong>没有 LiDAR 和 boxes，就无法复现当前监督构造。</li>
+<li><strong>并不是所有几何 head 都留在部署里，也不是整个 occupancy expert 被删掉。</strong>要区分“删除解码头”和“保留表示专家”。</li>
+<li><strong>Bench2Drive 的 DS 最高不代表所有指标最好。</strong>SR 和 Comfort 都有更值得注意的权衡。</li>
+<li><strong>受控消融有说服力，但外推有限。</strong>它证明这套设置里 output-level 更好，不证明所有外部几何输入路线都没有价值。</li>
+</ol>
+<p>我对这篇论文的核心理解是：<strong>它不是让 VLA 多一个感知输出，而是用几何输出当“训练考题”，把 2D VLM 的视觉表示改造成适合 3D 规划的表示，再把考卷和答题卡从部署中拿走。</strong></p>
+<h2 id="_14">资料来源</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2612.15210">GeoAuto: Output-Level Geometry Supervision for Driving VLAs — arXiv:2612.15210</a></li>
+<li><a href="https://arxiv.org/html/2612.15210">论文 HTML 全文</a></li>
+<li><a href="https://github.com/XPENG-AI">XPENG AI 官方 GitHub 组织</a></li>
+</ul>
+<p>论文版本：v1，公开资料核验日期：2026-12-16。</p></article>
+</div>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  回到页面顶部
+</button>
+</main>
+<footer class="md-footer">
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+
+
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+<script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+<script src="../../javascripts/mathjax.js"></script>
+<script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
