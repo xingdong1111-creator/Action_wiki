@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1180" viewBox="0 0 1600 1180" role="img" aria-labelledby="title desc">
+  <title id="title">Cosmos 3 官方模型族谱</title>
+  <desc id="desc">Cosmos 3 分为 Edge、Nano、Super 三个基础规模。Edge 有机器人策略版本，Nano 有机器人、驾驶和流式仿真版本，Super 有文本生图、图生视频及对应的四步蒸馏版本。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; fill: #172033; }
+      .title { font-size: 36px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #64748b; }
+      .root-title { font-size: 30px; font-weight: 700; fill: #ffffff; }
+      .root-sub { font-size: 17px; fill: #dbeafe; }
+      .base-title { font-size: 25px; font-weight: 700; }
+      .base-sub { font-size: 17px; fill: #526075; }
+      .node-title { font-size: 20px; font-weight: 700; }
+      .node-sub { font-size: 16px; fill: #58677b; }
+      .edge-label { font-size: 16px; fill: #475569; }
+      .note { font-size: 17px; fill: #526075; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.5; marker-end: url(#arrow); }
+      .bus { fill: none; stroke: #94a3b8; stroke-width: 2.5; }
+      .node { stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1180" fill="#ffffff"/>
+  <text x="64" y="62" class="title">Cosmos 3 官方模型族谱</text>
+  <text x="64" y="98" class="subtitle">从基础模型到公开专用 checkpoint · 核验日期 2026-12-16</text>
+
+  <rect x="575" y="130" width="450" height="82" rx="18" fill="#1e3a8a"/>
+  <text x="800" y="166" text-anchor="middle" class="root-title">Cosmos 3</text>
+  <text x="800" y="193" text-anchor="middle" class="root-sub">Omnimodal World Models</text>
+
+  <path class="edge" d="M800 212 V240 H250 V270"/>
+  <path class="edge" d="M800 212 V270"/>
+  <path class="edge" d="M800 212 V240 H1345 V270"/>
+
+  <rect x="60" y="270" width="380" height="92" rx="16" fill="#ecfdf5" stroke="#10b981" class="node"/>
+  <text x="250" y="309" text-anchor="middle" class="base-title">Cosmos3-Edge · 4B</text>
+  <text x="250" y="340" text-anchor="middle" class="base-sub">轻量部署</text>
+
+  <rect x="520" y="270" width="560" height="92" rx="16" fill="#eff6ff" stroke="#3b82f6" class="node"/>
+  <text x="800" y="309" text-anchor="middle" class="base-title">Cosmos3-Nano · 16B</text>
+  <text x="800" y="340" text-anchor="middle" class="base-sub">机器人、驾驶与流式仿真</text>
+
+  <rect x="1150" y="270" width="390" height="92" rx="16" fill="#f5f3ff" stroke="#8b5cf6" class="node"/>
+  <text x="1345" y="309" text-anchor="middle" class="base-title">Cosmos3-Super · 64B</text>
+  <text x="1345" y="340" text-anchor="middle" class="base-sub">高质量图像 / 视频</text>
+
+  <path class="edge" d="M250 362 V490"/>
+  <rect x="90" y="490" width="320" height="86" rx="14" fill="#f0fdf4" stroke="#34d399" class="node"/>
+  <text x="250" y="526" text-anchor="middle" class="node-title">Edge-Policy-DROID</text>
+  <text x="250" y="555" text-anchor="middle" class="node-sub">机器人策略</text>
+
+  <path class="bus" d="M800 362 V382 H500 V815"/>
+  <path class="edge" d="M500 422 H550"/>
+  <path class="edge" d="M500 522 H550"/>
+  <path class="edge" d="M500 622 H550"/>
+  <path class="edge" d="M500 722 H550"/>
+  <path class="edge" d="M500 815 H550"/>
+
+  <rect x="550" y="390" width="500" height="64" rx="12" fill="#f8fafc" stroke="#94a3b8" class="node"/>
+  <text x="575" y="430" class="node-title">Nano-FP8 <tspan class="node-sub">· 量化部署</tspan></text>
+
+  <rect x="550" y="480" width="500" height="84" rx="12" fill="#f0f9ff" stroke="#60a5fa" class="node"/>
+  <text x="575" y="516" class="node-title">Nano-Policy-DROID</text>
+  <text x="575" y="545" class="node-sub">机器人策略</text>
+
+  <rect x="550" y="580" width="500" height="84" rx="12" fill="#f0f9ff" stroke="#60a5fa" class="node"/>
+  <text x="575" y="616" class="node-title">Nano-Sim-Transfer</text>
+  <text x="575" y="645" class="node-sub">控制视频 → 自回归视频</text>
+
+  <rect x="550" y="680" width="500" height="84" rx="12" fill="#f0f9ff" stroke="#60a5fa" class="node"/>
+  <text x="575" y="716" class="node-title">Nano-Sim-Bimanual</text>
+  <text x="575" y="745" class="node-sub">双臂机器人视频仿真</text>
+
+  <rect x="550" y="770" width="500" height="92" rx="14" fill="#fff7ed" stroke="#f97316" class="node"/>
+  <text x="575" y="807" class="node-title">Nano-Transfer-Auto</text>
+  <text x="575" y="837" class="node-sub">多目 RGB + 可选 LiDAR · 双向离线生成</text>
+
+  <path class="edge" d="M800 862 V965"/>
+  <rect x="820" y="891" width="300" height="58" rx="10" fill="#ffffff" stroke="#fdba74"/>
+  <text x="970" y="916" text-anchor="middle" class="edge-label">TF → TF-dCM → SF-DMD</text>
+  <text x="970" y="940" text-anchor="middle" class="edge-label">因果蒸馏</text>
+
+  <rect x="550" y="965" width="500" height="92" rx="14" fill="#ffedd5" stroke="#ea580c" class="node"/>
+  <text x="575" y="1002" class="node-title">Nano-Sim-Auto</text>
+  <text x="575" y="1032" class="node-sub">因果 4-step · chunk 流式闭环仿真</text>
+
+  <path class="bus" d="M1345 362 V382 H1165 V830"/>
+  <path class="edge" d="M1165 422 H1190"/>
+  <path class="edge" d="M1165 530 H1190"/>
+  <path class="edge" d="M1165 830 H1190"/>
+
+  <rect x="1190" y="390" width="320" height="64" rx="12" fill="#f8fafc" stroke="#94a3b8" class="node"/>
+  <text x="1345" y="430" text-anchor="middle" class="node-title">Super-FP8</text>
+
+  <rect x="1190" y="490" width="320" height="82" rx="12" fill="#faf5ff" stroke="#a78bfa" class="node"/>
+  <text x="1345" y="525" text-anchor="middle" class="node-title">Super-Text2Image</text>
+  <text x="1345" y="553" text-anchor="middle" class="node-sub">高质量文本生图</text>
+
+  <path class="edge" d="M1345 572 V640"/>
+  <text x="1360" y="612" class="edge-label">DMD2</text>
+  <rect x="1190" y="640" width="320" height="82" rx="12" fill="#f5f3ff" stroke="#8b5cf6" class="node"/>
+  <text x="1345" y="675" text-anchor="middle" class="node-title">Text2Image-4Step</text>
+  <text x="1345" y="703" text-anchor="middle" class="node-sub">固定 4 步 · CFG 融入权重</text>
+
+  <rect x="1190" y="790" width="320" height="82" rx="12" fill="#faf5ff" stroke="#a78bfa" class="node"/>
+  <text x="1345" y="825" text-anchor="middle" class="node-title">Super-Image2Video</text>
+  <text x="1345" y="853" text-anchor="middle" class="node-sub">图像 + 文本生成视频</text>
+
+  <path class="edge" d="M1345 872 V940"/>
+  <text x="1360" y="912" class="edge-label">DMD2</text>
+  <rect x="1190" y="940" width="320" height="82" rx="12" fill="#f5f3ff" stroke="#8b5cf6" class="node"/>
+  <text x="1345" y="975" text-anchor="middle" class="node-title">Image2Video-4Step</text>
+  <text x="1345" y="1003" text-anchor="middle" class="node-sub">固定 4 步 · CFG 融入权重</text>
+
+  <line x1="64" y1="1092" x2="1536" y2="1092" stroke="#e2e8f0"/>
+  <text x="800" y="1130" text-anchor="middle" class="note">机器人 / 智驾公开专用版集中在 Edge / Nano；Super 公开专用版聚焦图像、视频与 4-step 蒸馏。</text>
+  <text x="800" y="1158" text-anchor="middle" class="note">四个 Super 图像 / 视频专用模型另有 FP8 分支，未展开为独立节点。</text>
+</svg>

@@ -4,6 +4,12 @@
 
 > **一句话：每路相机的 caption + WSM 控制视频，可选首帧 RGB，生成同步的多目 RGB 视频；加入 LiDAR 控制时，还能联合生成 LiDAR。**
 
+## 先看 Transfer-Auto 在模型族谱里的位置
+
+[![Cosmos 3 官方模型族谱：Edge、Nano、Super 及其公开专用模型](assets/cosmos-family.png)](assets/cosmos-family.png)
+
+Transfer-Auto 位于 Nano 的驾驶分支；它经过因果蒸馏得到 Sim-Auto。Super 分支则主要是图像、视频专用化和 4-step 蒸馏。
+
 ## 先分清外部接口和内部张量
 
 讨论输入输出时，先只看用户真正提供给模型的内容：
@@ -15,18 +21,7 @@ Transfer-Auto 的主要生成工作由 Generator 完成。按 Cosmos 3 公开的
 
 ## 用七路相机看整体接口
 
-```text
-cam0：caption0 + WSM 控制视频0 + 可选首帧 RGB0
-cam1：caption1 + WSM 控制视频1 + 可选首帧 RGB1
-...
-cam6：caption6 + WSM 控制视频6 + 可选首帧 RGB6
-                    │
-                    ▼
-             Transfer-Auto
-                    │
-                    ▼
-       7 路时间同步的 RGB MP4 视频
-```
+[![Transfer-Auto 外部输入、Reasoner 与 Generator 双塔，以及同步多目 RGB 和可选 LiDAR 输出](assets/transfer-auto-io.png)](assets/transfer-auto-io.png)
 
 模型支持 1～11 路标准或鱼眼相机。这里的首帧 RGB 是可选的图像条件，不要求提供完整 RGB 视频。
 

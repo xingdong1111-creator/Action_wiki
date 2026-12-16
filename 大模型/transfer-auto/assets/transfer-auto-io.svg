@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Transfer-Auto 外部输入、双塔与输出</title>
+  <desc id="desc">每路 caption 进入 Reasoner，WSM 和可选首帧 RGB 经 VAE 进入 Generator。Reasoner 的文本条件由 Generator 读取，Generator 输出同步多目 RGB 视频和可选 LiDAR。LiDAR 输入的更细塔路由用虚线表示官方尚未公开。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-dash" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#a16207"/>
+    </marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; fill: #172033; }
+      .title { font-size: 35px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #64748b; }
+      .tower-title { font-size: 27px; font-weight: 700; }
+      .tower-sub { font-size: 17px; fill: #526075; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-sub { font-size: 16px; fill: #58677b; }
+      .edge-label { font-size: 16px; fill: #475569; }
+      .note { font-size: 17px; fill: #526075; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.6; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #a16207; stroke-width: 2.5; stroke-dasharray: 9 7; marker-end: url(#arrow-dash); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1080" fill="#ffffff"/>
+  <text x="56" y="60" class="title">Transfer-Auto：外部输入 → 双塔 → 传感器输出</text>
+  <text x="56" y="96" class="subtitle">实线为公开 MoT 数据路径；虚线表示官方只确认生成条件，未公开更细的内部塔路由</text>
+
+  <text x="56" y="132" class="box-sub">外部输入</text>
+  <rect x="55" y="150" width="330" height="112" rx="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="80" y="187" class="box-title">每路 caption</text>
+  <text x="80" y="216" class="box-sub">天气 / 光照 / 时间 / 外观</text>
+  <text x="80" y="242" class="box-sub">可携带相机配置</text>
+
+  <rect x="55" y="330" width="330" height="112" rx="15" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="80" y="367" class="box-title">每路 WSM 控制视频</text>
+  <text x="80" y="396" class="box-sub">车道线 / 交通灯 / 物体 cuboid</text>
+  <text x="80" y="422" class="box-sub">结构与几何控制 · 必需</text>
+
+  <rect x="55" y="510" width="330" height="112" rx="15" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="80" y="547" class="box-title">可选首帧 RGB</text>
+  <text x="80" y="576" class="box-sub">每路一张初始图像</text>
+  <text x="80" y="602" class="box-sub">锚定纹理 / 颜色 / 初始外观</text>
+
+  <rect x="55" y="735" width="330" height="124" rx="15" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="9 6"/>
+  <text x="80" y="772" class="box-title">LiDAR 相关输入</text>
+  <text x="80" y="801" class="box-sub">HD-map / range-map 控制</text>
+  <text x="80" y="827" class="box-sub">可选初始实测 sweep</text>
+  <text x="80" y="850" class="box-sub">仅生成 LiDAR 时使用</text>
+
+  <path class="edge" d="M385 206 H725"/>
+  <text x="520" y="190" text-anchor="middle" class="edge-label">Tokenizer</text>
+
+  <rect x="725" y="130" width="450" height="172" rx="18" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="950" y="178" text-anchor="middle" class="tower-title">Reasoner / UND 理解塔</text>
+  <text x="950" y="216" text-anchor="middle" class="tower-sub">处理文本 token</text>
+  <text x="950" y="248" text-anchor="middle" class="tower-sub">产生文本理解条件 K / V</text>
+  <text x="950" y="278" text-anchor="middle" class="tower-sub">这里不生成驾驶文本答案</text>
+
+  <path class="edge" d="M950 302 V395"/>
+  <rect x="980" y="323" width="280" height="46" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="1120" y="352" text-anchor="middle" class="edge-label">UND K/V · 联合注意力读取</text>
+
+  <rect x="450" y="330" width="180" height="82" rx="13" fill="#ffffff" stroke="#fb923c" stroke-width="2"/>
+  <text x="540" y="365" text-anchor="middle" class="box-title">VAE</text>
+  <text x="540" y="393" text-anchor="middle" class="box-sub">控制视频编码</text>
+  <path class="edge" d="M385 386 H450"/>
+
+  <rect x="450" y="510" width="180" height="82" rx="13" fill="#ffffff" stroke="#4ade80" stroke-width="2"/>
+  <text x="540" y="545" text-anchor="middle" class="box-title">VAE</text>
+  <text x="540" y="573" text-anchor="middle" class="box-sub">首帧图像编码</text>
+  <path class="edge" d="M385 566 H450"/>
+
+  <rect x="680" y="395" width="540" height="430" rx="20" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+  <text x="950" y="443" text-anchor="middle" class="tower-title">Generator / GEN 生成塔</text>
+  <text x="950" y="478" text-anchor="middle" class="tower-sub">Bidirectional · 整段多视角联合去噪</text>
+
+  <rect x="730" y="515" width="440" height="66" rx="11" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="950" y="556" text-anchor="middle" class="box-title">clean WSM control tokens</text>
+
+  <rect x="730" y="598" width="440" height="66" rx="11" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="950" y="639" text-anchor="middle" class="box-title">clean 首帧 RGB tokens（可选）</text>
+
+  <rect x="730" y="681" width="440" height="70" rx="11" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="950" y="711" text-anchor="middle" class="box-title">noisy future latent + 文本条件</text>
+  <text x="950" y="737" text-anchor="middle" class="box-sub">预测 velocity，逐步得到干净目标</text>
+
+  <text x="950" y="791" text-anchor="middle" class="tower-sub">输出视频 latent / 可选 LiDAR 表示</text>
+
+  <path class="edge" d="M630 371 H655 V548 H730"/>
+  <path class="edge" d="M630 551 H655 V631 H730"/>
+
+  <path class="dash" d="M385 797 H680"/>
+  <rect x="405" y="716" width="250" height="57" rx="10" fill="#ffffff" stroke="#d97706" stroke-dasharray="7 5"/>
+  <text x="530" y="741" text-anchor="middle" class="edge-label">官方确认是生成条件</text>
+  <text x="530" y="765" text-anchor="middle" class="edge-label">更细塔路由未公开</text>
+
+  <path class="edge" d="M1220 480 H1250 V290 H1300"/>
+  <text x="1250" y="246" text-anchor="middle" class="edge-label">VAE decode</text>
+  <rect x="1300" y="230" width="250" height="124" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="1425" y="267" text-anchor="middle" class="box-title">同步多目 RGB</text>
+  <text x="1425" y="297" text-anchor="middle" class="box-sub">每路一个 MP4</text>
+  <text x="1425" y="323" text-anchor="middle" class="box-sub">1–11 路 · 时空同步</text>
+  <text x="1425" y="346" text-anchor="middle" class="box-sub">最多约 300 帧 / 路</text>
+
+  <path class="edge" d="M1220 700 H1250 V625 H1300"/>
+  <text x="1260" y="674" text-anchor="middle" class="edge-label">可选联合输出</text>
+  <rect x="1300" y="560" width="250" height="132" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="1425" y="598" text-anchor="middle" class="box-title">可选 LiDAR</text>
+  <text x="1425" y="628" text-anchor="middle" class="box-sub">range + intensity map</text>
+  <text x="1425" y="657" text-anchor="middle" class="box-sub">→ 带 intensity 的</text>
+  <text x="1425" y="682" text-anchor="middle" class="box-sub">3D 点云</text>
+
+  <rect x="55" y="925" width="1495" height="98" rx="15" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="80" y="963" class="note"><tspan font-weight="700">不是直接外部输入 / 输出：</tspan>action、ego trajectory；Transfer-Auto 的产物是传感器观测，不是车辆控制命令。</text>
+  <text x="80" y="997" class="note"><tspan font-weight="700">内部张量：</tspan>VAE latent、noise、timestep σ、velocity，不需要用户另外准备。</text>
+</svg>
