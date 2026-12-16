@@ -1,0 +1,422 @@
+<!doctype html>
+<!DOCTYPE html>
+
+<html class="no-js" lang="zh">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="Cosmos3-Nano-Transfer-Auto 外部输入输出：caption、WSM、首帧 RGB、LiDAR 控制，以及 Reasoner 与 Generator 的公开数据路径。" name="description"/>
+<link href="https://xingdong1111-creator.github.io/Action_wiki/%E5%A4%A7%E6%A8%A1%E5%9E%8B/transfer-auto/" rel="canonical"/>
+<link href="../" rel="prev"/>
+<link href="../../%E9%9A%8F%E7%AC%94/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.7.7" name="generator"/>
+<title>Transfer-Auto 输入输出：caption、WSM、首帧 RGB 各进哪个塔 - Action</title>
+<link href="../../assets/stylesheets/main.ec1eaa64.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.ab4e12ef.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+</head>
+<body data-md-color-accent="indigo" data-md-color-primary="indigo" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#transfer-auto-captionwsm-rgb">
+          跳转至
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header" data-md-component="header">
+<nav aria-label="页眉" class="md-header__inner md-grid">
+<a aria-label="Action" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Action
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+
+              Kimi K3 架构分析（MoE 与 Attention）
+
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="切到深色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="切到深色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+<input aria-label="切到浅色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="切到浅色">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="搜索" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="搜索" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="查找" class="md-search__options">
+<button aria-label="清空当前内容" class="md-search__icon md-icon" tabindex="-1" title="清空当前内容" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<nav aria-label="标签" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+
+
+
+
+
+  首页
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../">
+
+
+
+
+
+  大模型
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../%E9%9A%8F%E7%AC%94/">
+
+
+
+
+
+  随笔
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="导航栏" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Action" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Action">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Action
+  </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+
+
+    首页
+
+
+
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../">
+<span class="md-ellipsis">
+
+
+    大模型
+
+
+
+  </span>
+</a>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-nav__icon md-icon"></span>
+</label>
+</div>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+
+
+    大模型
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item"><a class="md-nav__link" href="../k3分析/"><span class="md-ellipsis">Kimi K3 架构分析</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../being-h07/"><span class="md-ellipsis">Being-H0.7 论文解读</span></a></li>
+<li class="md-nav__item"><a class="md-nav__link" href="../self-forcing/"><span class="md-ellipsis">Self Forcing / CSF 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../distillation/"><span class="md-ellipsis">生成模型蒸馏方法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../cosmos-3/"><span class="md-ellipsis">Cosmos 3 原理学习</span></a></li><li class="md-nav__item md-nav__item--active"><input checked="" class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/><label class="md-nav__link md-nav__link--active" for="__toc" tabindex=""><span class="md-ellipsis">Transfer-Auto 输入输出</span><span class="md-nav__icon md-icon"></span></label><a class="md-nav__link md-nav__link--active" href="./"><span class="md-ellipsis">Transfer-Auto 输入输出</span></a><nav aria-label="目录" class="md-nav md-nav--secondary"><label class="md-nav__title" for="__toc"><span class="md-nav__icon md-icon"></span>目录</label><ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">先分清外部接口和内部张量</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">用七路相机看整体接口</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">输入分别是什么，进入哪个塔</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">三种相机条件各负责什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">输出是什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#action"><span class="md-ellipsis">Action 和轨迹是不是直接输入输出</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#transfer-auto-sim-auto"><span class="md-ellipsis">Transfer-Auto 与 Sim-Auto 的接口差别</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">资料来源</span></a></li></ul></nav></li><li class="md-nav__item"><a class="md-nav__link" href="../turingpai/"><span class="md-ellipsis">TuringPAI 视觉架构</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B/"><span class="md-ellipsis">世界模型：生成式 vs JEPA</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-llm/"><span class="md-ellipsis">3D U-Net 与 LLM 学习笔记</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../3d-unet-encoder/"><span class="md-ellipsis">3D U-Net：从 300 层 CT 到 3D 卷积与 Encoder 用法</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="../%E8%B5%84%E6%96%99%E9%93%BE%E6%8E%A5/"><span class="md-ellipsis">学习资料链接收藏</span></a></li></ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle" id="__nav_3" type="checkbox"/>
+<div class="md-nav__link md-nav__container">
+<a class="md-nav__link" href="../../%E9%9A%8F%E7%AC%94/">
+<span class="md-ellipsis">
+
+
+    随笔
+
+
+
+  </span>
+</a>
+</div>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+
+
+    随笔
+
+
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="目录" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix=""><li class="md-nav__item"><a class="md-nav__link" href="#_1"><span class="md-ellipsis">先分清外部接口和内部张量</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_2"><span class="md-ellipsis">用七路相机看整体接口</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_3"><span class="md-ellipsis">输入分别是什么，进入哪个塔</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_4"><span class="md-ellipsis">三种相机条件各负责什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_5"><span class="md-ellipsis">输出是什么</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#action"><span class="md-ellipsis">Action 和轨迹是不是直接输入输出</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#transfer-auto-sim-auto"><span class="md-ellipsis">Transfer-Auto 与 Sim-Auto 的接口差别</span></a></li><li class="md-nav__item"><a class="md-nav__link" href="#_6"><span class="md-ellipsis">资料来源</span></a></li></ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset"><nav class="md-tags"><span class="md-tag">Cosmos</span><span class="md-tag">自动驾驶</span><span class="md-tag">世界模型</span><span class="md-tag">WSM</span></nav><h1 id="transfer-auto-captionwsm-rgb">Transfer-Auto 输入输出：caption、WSM、首帧 RGB 各进哪个塔</h1>
+<p>资料范围：NVIDIA 官方 <code>Cosmos3-Nano-Transfer-Auto</code> 模型卡、Cosmos 3 公开 MoT 架构和 Cosmos Framework 公开文档。本文只整理公开信息，不涉及任何公司内部实现。官方模型卡列出了外部生成条件，但没有逐项公开 Auto 内部的塔路由；下文会把“官方确认的外部接口”和“按公开 MoT 架构对应的数据路径”分开说明。</p>
+<blockquote>
+<p><strong>一句话：每路相机的 caption + WSM 控制视频，可选首帧 RGB，生成同步的多目 RGB 视频；加入 LiDAR 控制时，还能联合生成 LiDAR。</strong></p>
+</blockquote>
+<h2 id="_1">先分清外部接口和内部张量</h2>
+<p>讨论输入输出时，先只看用户真正提供给模型的内容：</p>
+<ul>
+<li>外部输入：文本、WSM 控制视频、可选初始 RGB，以及请求 LiDAR 时的相关控制与初始观测。</li>
+<li>内部张量：VAE latent、noisy future latent、噪声水平 σ、velocity 等。它们属于编码、加噪和去噪过程，不是用户需要另外准备的场景输入。</li>
+</ul>
+<p>Transfer-Auto 的主要生成工作由 Generator 完成。按 Cosmos 3 公开的 MoT 数据流，文本进入 AR / Reasoner 路径，生成用视觉经过 VAE 后进入 DM / Generator 路径；Generator 在联合注意力中读取文本条件。</p>
+<h2 id="_2">用七路相机看整体接口</h2>
+<pre><code class="language-text">cam0：caption0 + WSM 控制视频0 + 可选首帧 RGB0
+cam1：caption1 + WSM 控制视频1 + 可选首帧 RGB1
+...
+cam6：caption6 + WSM 控制视频6 + 可选首帧 RGB6
+                    │
+                    ▼
+             Transfer-Auto
+                    │
+                    ▼
+       7 路时间同步的 RGB MP4 视频
+</code></pre>
+<p>模型支持 1～11 路标准或鱼眼相机。这里的首帧 RGB 是可选的图像条件，不要求提供完整 RGB 视频。</p>
+<h2 id="_3">输入分别是什么，进入哪个塔</h2>
+<table>
+<thead>
+<tr>
+<th>外部输入</th>
+<th>是否必需</th>
+<th>作用</th>
+<th>按公开 MoT 架构对应的位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每路 caption</td>
+<td>必需</td>
+<td>描述天气、光照、时间和场景外观，也可携带相机配置</td>
+<td><strong>Reasoner / UND（AR 文本路径）</strong></td>
+</tr>
+<tr>
+<td>每路 WSM 控制视频</td>
+<td>生成相机视频时必需</td>
+<td>提供车道线、交通灯/标志、物体 cuboid 等结构与几何控制</td>
+<td><strong>Generator / GEN（生成用视觉条件）</strong></td>
+</tr>
+<tr>
+<td>可选每路首帧 RGB</td>
+<td>可选</td>
+<td>锚定初始画面的纹理、颜色和外观</td>
+<td><strong>Generator / GEN（clean 视觉条件）</strong></td>
+</tr>
+<tr>
+<td>LiDAR 的 HD-map / range-map 控制序列</td>
+<td>仅生成 LiDAR 时需要</td>
+<td>给 LiDAR 生成提供对齐的几何控制</td>
+<td>官方明确为<strong>生成条件</strong>，未在模型卡中逐项公开更细的塔路由</td>
+</tr>
+<tr>
+<td>可选初始实测 LiDAR sweep</td>
+<td>可选</td>
+<td>锚定初始 LiDAR 观测</td>
+<td>同上，不额外猜测内部路径</td>
+</tr>
+</tbody>
+</table>
+<p>其中，前三种相机输入与公开 Cosmos 3 MoT 架构的对应关系是：</p>
+<pre><code class="language-text">caption_i
+   → Tokenizer
+   → Reasoner / UND 文本条件
+   → Generator 在联合注意力中读取
+
+WSM_i MP4
+   → VAE
+   → Generator / GEN 的控制视觉条件
+
+首帧 RGB_i
+   → VAE
+   → Generator / GEN 的 clean 初始条件
+</code></pre>
+<p><strong>Caption 不是直接作为 GEN token 输入。</strong>它先走文本理解路径，再由 Generator 读取文本条件。标准图生视频条件下，初始 RGB 用于生成连续 latent，不等于把图片同时交给 Reasoner 做视觉问答。</p>
+<p>视角数量、标准/鱼眼类型等属于相机配置。若配置写在 caption 中，就随文本进入 Reasoner；更细的 view/camera embedding 实现不以 Transfer-Auto 模型卡未公开的信息为准。</p>
+<h2 id="_4">三种相机条件各负责什么</h2>
+<pre><code class="language-text">WSM：场景怎么摆、几何结构是什么
+Caption：场景看起来是什么风格
+首帧 RGB：初始外观具体长什么样
+</code></pre>
+<p>WSM 是渲染后的场景结构控制视频，不是 RGB 照片，也不是模型输出。它让模型知道道路、交通元素和动态物体在各时刻的位置；caption 和首帧 RGB 再补充外观信息。</p>
+<h2 id="_5">输出是什么</h2>
+<table>
+<thead>
+<tr>
+<th>输出</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同步多目 RGB 视频</td>
+<td>每个选中的相机输出一个 MP4</td>
+</tr>
+<tr>
+<td>可选 LiDAR</td>
+<td>range + intensity map，可转换为带 intensity 的 3D 点云</td>
+</tr>
+<tr>
+<td>时空对齐</td>
+<td>相机之间，以及相机与 LiDAR 的观测在时间和空间上对齐</td>
+</tr>
+</tbody>
+</table>
+<p>官方给出的输出范围是最多约 <strong>300 帧/路，480p 或 720p，10～30 FPS</strong>。Transfer-Auto 是 <strong>bidirectional 整段生成</strong>，主要面向离线合成数据，不是闭环控制模型。</p>
+<h2 id="action">Action 和轨迹是不是直接输入输出</h2>
+<p><strong>Action、ego trajectory 不是 Transfer-Auto 的直接输入。</strong>它们可以在上游用于生成场景控制，但进入模型的是渲染后的 WSM 视频，而不是动作或轨迹张量。</p>
+<p>同样，Transfer-Auto 的核心输出是相机和可选 LiDAR 的<strong>传感器观测</strong>，不是车辆控制命令或驾驶轨迹。不要把通用 Cosmos 3 支持 action 模态，误读成 Transfer-Auto 的外部接口一定包含 action。</p>
+<h2 id="transfer-auto-sim-auto">Transfer-Auto 与 Sim-Auto 的接口差别</h2>
+<p>两者都使用文本和 WSM 等驾驶场景控制，并可生成同步多传感器观测；主要区别在生成方式：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>生成方式</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transfer-Auto</td>
+<td>Bidirectional，整段多视角序列联合去噪</td>
+<td>离线合成驾驶数据</td>
+</tr>
+<tr>
+<td>Sim-Auto</td>
+<td>Causal few-step，按 chunk 使用滚动 KV cache 生成</td>
+<td>闭环、流式驾驶仿真</td>
+</tr>
+</tbody>
+</table>
+<p>因此，不能因为 Sim-Auto 每个 chunk 使用 4 步采样，就把 Super 的 4Step 图像/视频模型也理解成流式仿真模型；后者只做步数蒸馏，不自动具备因果 chunk 生成能力。</p>
+<h2 id="_6">资料来源</h2>
+<ul>
+<li><a href="https://huggingface.co/nvidia/Cosmos3-Nano-Transfer-Auto">NVIDIA：Cosmos3-Nano-Transfer-Auto 官方模型卡</a></li>
+<li><a href="https://nvidia.github.io/cosmos-framework/models/">NVIDIA：Cosmos Framework 官方模型列表</a></li>
+<li><a href="https://huggingface.co/nvidia/Cosmos3-Nano">NVIDIA：Cosmos 3 官方模型与架构资料</a></li>
+</ul>
+<p>公开资料核验日期：2026-12-16。不同相机 rig、LiDAR 配置和自定义输入格式应以对应版本的官方推理文档为准。</p></article>
+</div>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  回到页面顶部
+</button>
+</main>
+<footer class="md-footer">
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+
+
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+<script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+<script src="../../javascripts/mathjax.js"></script>
+<script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
