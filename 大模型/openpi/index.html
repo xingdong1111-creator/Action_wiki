@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>π0 / openpi 代码分析 - Action</title>
-  <meta name="description" content="openpi（π0 / π0-FAST / π0.5）代码结构与架构分析：PaliGemma + action expert、prefix/suffix attention、flow matching、训练与推理。">
+  <meta name="description" content="openpi（π0 / π0-FAST / π0.5）代码结构与架构分析，并附 π1 理解、生成、价值三专家整体架构图。">
   <link rel="canonical" href="https://xingdong1111-creator.github.io/Action_wiki/%E5%A4%A7%E6%A8%A1%E5%9E%8B/openpi/">
   <link rel="icon" href="../../assets/images/favicon.png">
   <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
@@ -55,6 +55,7 @@
 <li><a href="#pytorch">9. PyTorch 版</a></li>
 <li><a href="#reading">10. 关键文件阅读顺序</a></li>
 <li><a href="#questions">11. 待深入的问题</a></li>
+<li><a href="#pi1-architecture">12. π1 整体架构（2026-12-16）</a></li>
 </ul>
 </div>
 
@@ -502,6 +503,10 @@ scripts/serve_policy.py                    websocket server</code></pre>
 <li>PyTorch 版和 JAX 版的差异</li>
 <li>怎么把 openpi 接到自己的数据上</li>
 </ul>
+
+<h2 id="pi1-architecture">12. π1 整体架构（2026-12-16）</h2>
+<p>π1 的理解 backbone、动作与视频生成专家、价值专家及 advantage 条件之间的关系如下：</p>
+<p><a href="assets/pi1-architecture.png"><img src="assets/pi1-architecture.png" alt="π1 整体架构：理解 backbone、动作与视频生成专家、价值专家及 advantage 条件"></a></p>
 
     </article>
   </div>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1080" viewBox="0 0 1600 1080" role="img" aria-labelledby="title desc">
+  <title id="title">π1 整体架构：理解、生成、价值三类专家</title>
+  <desc id="desc">用户目标、相机历史和运行上下文进入理解 backbone，经过任务级和运动级推理后进入动作与视频生成专家。价值专家预测 V 和 Q，形成 advantage 条件指导动作生成。输出连续机器人动作，训练时还预测未来视频。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/></marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; fill: #172033; }
+      .title { font-size: 35px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #64748b; }
+      .tower-title { font-size: 26px; font-weight: 700; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-sub { font-size: 16px; fill: #58677b; }
+      .label { font-size: 16px; fill: #475569; }
+      .note { font-size: 17px; fill: #526075; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.6; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #a16207; stroke-width: 2.4; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="1080" fill="#ffffff"/>
+  <text x="56" y="60" class="title">π1 整体架构：理解、生成、价值三类专家</text>
+  <text x="56" y="96" class="subtitle">Action-native 多模态预训练 · 任务级 / 运动级推理 · Advantage-conditioned action generation</text>
+
+  <text x="56" y="140" class="box-sub">外部输入</text>
+  <rect x="55" y="160" width="330" height="100" rx="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="80" y="197" class="box-title">用户目标 / 复杂指令</text>
+  <text x="80" y="226" class="box-sub">例如：把 groceries 收好</text>
+
+  <rect x="55" y="300" width="330" height="112" rx="15" fill="#f0f9ff" stroke="#38bdf8" stroke-width="2"/>
+  <text x="80" y="337" class="box-title">多路相机与历史视频</text>
+  <text x="80" y="366" class="box-sub">base / wrist cameras</text>
+  <text x="80" y="392" class="box-sub">当前观测 + 运行历史</text>
+
+  <rect x="55" y="452" width="330" height="112" rx="15" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="80" y="489" class="box-title">Running context</text>
+  <text x="80" y="518" class="box-sub">当前 plan / memory</text>
+  <text x="80" y="544" class="box-sub">已完成步骤与任务进度</text>
+
+  <rect x="470" y="140" width="530" height="336" rx="20" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="735" y="185" text-anchor="middle" class="tower-title">理解 backbone（VLM，8B）</text>
+  <text x="735" y="215" text-anchor="middle" class="box-sub">理解目标、观测和当前进度</text>
+
+  <rect x="515" y="240" width="440" height="88" rx="12" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="735" y="273" text-anchor="middle" class="box-title">任务级推理</text>
+  <text x="735" y="301" text-anchor="middle" class="box-sub">指令 → plan / memory → 下一 subgoal</text>
+
+  <rect x="515" y="350" width="440" height="88" rx="12" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="735" y="383" text-anchor="middle" class="box-title">运动级推理</text>
+  <text x="735" y="411" text-anchor="middle" class="box-sub">subgoal → 具体的 grounded action 描述</text>
+
+  <path class="edge" d="M385 210 H440 V272 H470"/>
+  <path class="edge" d="M385 356 H470"/>
+  <path class="edge" d="M385 508 H440 V394 H470"/>
+
+  <path class="edge" d="M735 476 V570"/>
+  <rect x="760" y="498" width="300" height="48" rx="10" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="910" y="528" text-anchor="middle" class="label">生成使用最新推理输出 · 异步频率</text>
+
+  <rect x="550" y="570" width="500" height="258" rx="20" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="800" y="615" text-anchor="middle" class="tower-title">动作与视频生成专家</text>
+  <text x="800" y="647" text-anchor="middle" class="box-sub">Flow Matching</text>
+
+  <rect x="595" y="674" width="410" height="60" rx="11" fill="#ffffff" stroke="#86efac"/>
+  <text x="800" y="711" text-anchor="middle" class="box-title">连续机器人动作</text>
+
+  <rect x="595" y="750" width="410" height="60" rx="11" fill="#ffffff" stroke="#86efac" stroke-dasharray="7 5"/>
+  <text x="800" y="787" text-anchor="middle" class="box-title">未来视频（训练期密集监督）</text>
+
+  <rect x="1180" y="230" width="330" height="184" rx="18" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text x="1345" y="275" text-anchor="middle" class="tower-title">价值专家</text>
+  <text x="1345" y="313" text-anchor="middle" class="box-sub">预测 V 和 Q</text>
+  <text x="1345" y="345" text-anchor="middle" class="box-sub">评价状态与动作的有效性</text>
+  <text x="1345" y="377" text-anchor="middle" class="box-sub">支持强化学习</text>
+
+  <path class="edge" d="M1000 300 H1180"/>
+  <text x="1090" y="282" text-anchor="middle" class="label">状态与推理表示</text>
+
+  <rect x="1180" y="500" width="330" height="98" rx="15" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="1345" y="537" text-anchor="middle" class="box-title">Advantage 条件</text>
+  <text x="1345" y="566" text-anchor="middle" class="box-sub">V / Q + 质量 / 速度 metadata</text>
+  <text x="1345" y="589" text-anchor="middle" class="box-sub">引导选择更有效的动作</text>
+
+  <path class="edge" d="M1345 414 V500"/>
+  <path class="edge" d="M1180 549 H1100 V704 H1050"/>
+  <text x="1120" y="642" text-anchor="middle" class="label">条件化动作生成</text>
+
+  <rect x="1180" y="670" width="330" height="100" rx="15" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="1345" y="707" text-anchor="middle" class="box-title">输出：连续动作</text>
+  <text x="1345" y="736" text-anchor="middle" class="box-sub">关节 / 夹爪 / 底盘控制</text>
+  <path class="edge" d="M1050 704 H1180"/>
+
+  <rect x="1180" y="806" width="330" height="100" rx="15" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="1345" y="843" text-anchor="middle" class="box-title">输出：未来视频</text>
+  <text x="1345" y="872" text-anchor="middle" class="box-sub">学习接触、动态与任务进展</text>
+  <path class="dash" d="M1050 780 H1180"/>
+
+  <rect x="55" y="950" width="1455" height="78" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="80" y="985" class="note"><tspan font-weight="700">协同关系：</tspan>理解专家决定“做什么”，生成专家决定“怎么做”，价值专家帮助判断“怎样做更有效”。</text>
+  <text x="80" y="1013" class="note">任务级与运动级推理以不同频率运行，动作生成使用最新的推理结果。</text>
+</svg>

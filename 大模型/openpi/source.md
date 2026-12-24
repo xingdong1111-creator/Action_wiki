@@ -95,3 +95,7 @@ src/openpi/models_pytorch/pi0_pytorch.py
 - noise 决定 `v_true = noise - actions`，t 决定 `x_t = t*noise + (1-t)*actions`
 - 同一个 (actions, noise)：v_true 与 t 无关；t 只改变 x_t
 - 训练时 noise/t 每步重采；推理时 noise 只采一次，t 固定 1→0
+
+## π1（2026-12-16）：整体结构图
+
+[![π1 整体架构：理解 backbone、动作与视频生成专家、价值专家及 advantage 条件](assets/pi1-architecture.png)](assets/pi1-architecture.png)
