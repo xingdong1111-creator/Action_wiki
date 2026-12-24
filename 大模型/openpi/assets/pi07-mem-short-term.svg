@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1020" viewBox="0 0 1600 1020" role="img" aria-labelledby="title desc">
+  <title id="title">π0.7 MEM 短期视觉记忆：三路相机六帧压缩为三倍 N 个当前 token</title>
+  <desc id="desc">三路相机各有六帧，先做帧内空间 attention，再对每路相同 patch 做因果时间 attention，最后只保留当前帧表示，形成三倍 N 个 token，替代普通当前视频 token 用于动作训练。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/></marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; fill: #172033; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #64748b; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-sub { font-size: 16px; fill: #58677b; }
+      .label { font-size: 16px; fill: #475569; }
+      .note { font-size: 17px; fill: #526075; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="1020" fill="#ffffff"/>
+  <text x="56" y="58" class="title">π0.7 MEM：3 路 × 6 帧 → 3×N 个当前 token</text>
+  <text x="56" y="92" class="subtitle">以 5 帧历史 + 当前帧 t0 为例；N 是单路单帧的 patch 数，实际大小由 ViT 决定</text>
+
+  <text x="56" y="132" class="box-sub">输入：每路 6 帧，每帧 N 个 patch token</text>
+  <g>
+    <rect x="55" y="155" width="140" height="64" rx="10" fill="#eff6ff" stroke="#3b82f6"/><text x="125" y="194" text-anchor="middle" class="box-title">cam0</text>
+    <rect x="55" y="249" width="140" height="64" rx="10" fill="#f0f9ff" stroke="#38bdf8"/><text x="125" y="288" text-anchor="middle" class="box-title">cam1</text>
+    <rect x="55" y="343" width="140" height="64" rx="10" fill="#f0fdf4" stroke="#22c55e"/><text x="125" y="382" text-anchor="middle" class="box-title">cam2</text>
+  </g>
+  <g class="box-sub" text-anchor="middle">
+    <rect x="220" y="155" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="272" y="194">t-5 · N</text>
+    <rect x="340" y="155" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="392" y="194">t-4 · N</text>
+    <rect x="460" y="155" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="512" y="194">t-3 · N</text>
+    <rect x="580" y="155" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="632" y="194">t-2 · N</text>
+    <rect x="700" y="155" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="752" y="194">t-1 · N</text>
+    <rect x="820" y="155" width="105" height="64" rx="9" fill="#eff6ff" stroke="#3b82f6"/><text x="872" y="194">t0 · N</text>
+
+    <rect x="220" y="249" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="272" y="288">t-5 · N</text>
+    <rect x="340" y="249" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="392" y="288">t-4 · N</text>
+    <rect x="460" y="249" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="512" y="288">t-3 · N</text>
+    <rect x="580" y="249" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="632" y="288">t-2 · N</text>
+    <rect x="700" y="249" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="752" y="288">t-1 · N</text>
+    <rect x="820" y="249" width="105" height="64" rx="9" fill="#f0f9ff" stroke="#38bdf8"/><text x="872" y="288">t0 · N</text>
+
+    <rect x="220" y="343" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="272" y="382">t-5 · N</text>
+    <rect x="340" y="343" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="392" y="382">t-4 · N</text>
+    <rect x="460" y="343" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="512" y="382">t-3 · N</text>
+    <rect x="580" y="343" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="632" y="382">t-2 · N</text>
+    <rect x="700" y="343" width="105" height="64" rx="9" fill="#f8fafc" stroke="#cbd5e1"/><text x="752" y="382">t-1 · N</text>
+    <rect x="820" y="343" width="105" height="64" rx="9" fill="#f0fdf4" stroke="#22c55e"/><text x="872" y="382">t0 · N</text>
+  </g>
+
+  <rect x="220" y="470" width="705" height="108" rx="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="572" y="510" text-anchor="middle" class="box-title">① 每帧独立做双向空间 attention</text>
+  <text x="572" y="542" text-anchor="middle" class="box-sub">理解当前帧内部的物体、机械手与空间关系</text>
+
+  <rect x="220" y="620" width="705" height="126" rx="15" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="572" y="660" text-anchor="middle" class="box-title">② 每路同一 patch 做因果时间 attention</text>
+  <text x="572" y="692" text-anchor="middle" class="box-sub">t0 读取全部 6 帧；过去帧不能看未来</text>
+  <text x="572" y="720" text-anchor="middle" class="box-sub">把接触、遮挡和运动过程汇入当前 patch</text>
+
+  <path class="edge" d="M572 407 V470"/>
+  <path class="edge" d="M572 578 V620"/>
+
+  <rect x="1050" y="155" width="450" height="252" rx="18" fill="#fff7ed" stroke="#f97316" stroke-width="2.5"/>
+  <text x="1275" y="198" text-anchor="middle" class="box-title">③ 只保留当前帧 t0 的输出</text>
+  <text x="1275" y="234" text-anchor="middle" class="box-sub">cam0：N 个 token</text>
+  <text x="1275" y="266" text-anchor="middle" class="box-sub">cam1：N 个 token</text>
+  <text x="1275" y="298" text-anchor="middle" class="box-sub">cam2：N 个 token</text>
+  <text x="1275" y="340" text-anchor="middle" class="box-title">合计 3×N 个 memory token</text>
+  <text x="1275" y="375" text-anchor="middle" class="box-sub">过去帧的输出不再送进 backbone</text>
+  <path class="edge" d="M925 281 H1050"/>
+
+  <rect x="1050" y="470" width="450" height="192" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="1275" y="512" text-anchor="middle" class="box-title">直接替代普通当前视频 token</text>
+  <text x="1275" y="548" text-anchor="middle" class="box-sub">不是 [历史 token ; 当前 token]</text>
+  <text x="1275" y="578" text-anchor="middle" class="box-sub">而是 [历史增强后的当前 token]</text>
+  <text x="1275" y="614" text-anchor="middle" class="box-sub">token 数不变，内容包含历史</text>
+  <path class="edge" d="M1275 407 V470"/>
+
+  <rect x="1050" y="700" width="450" height="126" rx="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="1275" y="740" text-anchor="middle" class="box-title">用于当前时刻的动作训练</text>
+  <text x="1275" y="772" text-anchor="middle" class="box-sub">MEM token + subgoal + state</text>
+  <text x="1275" y="800" text-anchor="middle" class="box-sub">→ action expert 学习真实动作 chunk</text>
+  <path class="edge" d="M1275 662 V700"/>
+
+  <rect x="55" y="850" width="1445" height="118" rx="15" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="80" y="889" class="note"><tspan font-weight="700">数量示例：</tspan>若 N = 4，则 3×6×4 = 72 个输入表示，最终变成 3×4 = 12 个 token。</text>
+  <text x="80" y="925" class="note"><tspan font-weight="700">缓存边界：</tspan>因果结构允许复用旧帧表示、只处理新帧；但官方没有公开具体的增量缓存实现。</text>
+  <text x="80" y="955" class="note">MEM token 是视觉输入表示，不是 Transformer KV cache，也不是长期文本 plan / memory。</text>
+</svg>

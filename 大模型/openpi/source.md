@@ -107,3 +107,20 @@ src/openpi/models_pytorch/pi0_pytorch.py
 - 动作与视频生成：真实动作 chunk 和真实未来视频 latent 分别进行 Flow Matching，不共享同一个 latent 空间。
 - 理解 backbone：从图像、视频、文本和机器人 episode 学习视觉理解、任务级推理和运动级推理；具体数据配比和损失权重未公开。
 - 价值专家：从示范、自主 rollout、人类纠正和任务结果学习 V / Q，形成 advantage 条件，再指导动作生成。
+
+## π0.7 MEM：短期视觉记忆的计算流程
+
+[![π0.7 MEM 短期视觉记忆：3 路相机 × 6 帧压缩为 3×N 个当前 token](assets/pi07-mem-short-term.png)](assets/pi07-mem-short-term.png)
+
+以每路 5 帧历史 + 当前帧 t0 为例，设单路单帧有 N 个 patch token：
+
+1. 每帧独立做双向空间 attention，理解帧内物体、机械手与空间关系。
+2. 对每路相机的同一 patch，在 6 个时刻间做因果时间 attention；t0 可以读取全部历史，过去帧不能看未来。
+3. 只保留 t0 的输出，形成每路 N 个 token，三路共 3×N 个 token；过去帧的输出不再送入 backbone。
+4. 这些 token 直接替代普通当前视频 token，而不是额外拼接一份历史 token。它们同时包含当前外观和历史运动信息，再与 subgoal、proprio state 等一起用于当前动作 chunk 的训练。
+
+数量示例：若 N=4，则 3×6×4=72 个输入表示，最终得到 3×4=12 个 token。MEM token 是视觉输入表示，不是 Transformer KV cache，也不是长期文本 plan / memory。
+
+更新时不一定需要把所有旧帧从头重算：因果结构允许复用旧帧表示、只处理新帧，但官方没有公开具体的增量缓存实现。
+
+长期语义记忆则另行保存 plan / memory：高层策略生成下一 subtask，并根据旧 memory、当前观测和用户目标递归更新文本摘要；它负责分钟级任务进度，与上述短期视觉压缩互补。
