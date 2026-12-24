@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html class="no-js" lang="zh">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement 论文解读：FSFT、BoN、OGPO、任务多样性、critic 泛化、LIBERO 负面结果与复现成本。" name="description"/>
+  <link href="https://xingdong1111-creator.github.io/Action_wiki/%E5%A4%A7%E6%A1%E5%9E%8B/rl-generalist-improvement/" rel="canonical"/>
+  <link href="../discrete-action/" rel="prev"/>
+  <link href="../turingpai/" rel="next"/>
+  <link href="../../assets/images/favicon.png" rel="icon"/>
+  <meta content="mkdocs-1.6.1, mkdocs-material-9.7.7" name="generator"/>
+  <title>
+   RL 通用机器人策略提升论文解读：任务多样性与 Critic 为什么缺一不可 - Action
+  </title>
+  <link href="../../assets/stylesheets/main.ec1eaa64.min.css" rel="stylesheet"/>
+  <link href="../../assets/stylesheets/palette.ab4e12ef.min.css" rel="stylesheet"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+  <style>
+   :root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}
+  </style>
+  <script>
+   __md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}
+  </script>
+ </head>
+ <body data-md-color-accent="indigo" data-md-color-primary="indigo" data-md-color-scheme="default" dir="ltr">
+  <input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+  <input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+  <label class="md-overlay" for="__drawer">
+  </label>
+  <div data-md-component="skip">
+   <a class="md-skip" href="#rl-generalist">
+    跳转至
+   </a>
+  </div>
+  <div data-md-component="announce">
+  </div>
+  <header class="md-header" data-md-component="header">
+   <nav aria-label="页眉" class="md-header__inner md-grid">
+    <a aria-label="Action" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Action">
+     <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54">
+      </path>
+     </svg>
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+     <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z">
+      </path>
+     </svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+     <div class="md-header__ellipsis">
+      <div class="md-header__topic">
+       <span class="md-ellipsis">
+        Action
+       </span>
+      </div>
+      <div class="md-header__topic" data-md-component="header-topic">
+       <span class="md-ellipsis">
+        RL 通用机器人策略提升论文解读：任务多样性与 Critic 为什么缺一不可
+       </span>
+      </div>
+     </div>
+    </div>
+    <form class="md-header__option" data-md-component="palette">
+     <input aria-label="切到深色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+     <label class="md-header__button md-icon" for="__palette_1" hidden="" title="切到深色">
+      <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+       <path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z">
+       </path>
+      </svg>
+     </label>
+     <input aria-label="切到浅色" class="md-option" data-md-color-accent="indigo" data-md-color-media="" data-md-color-primary="indigo" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+     <label class="md-header__button md-icon" for="__palette_0" hidden="" title="切到浅色">
+      <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+       <path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z">
+       </path>
+      </svg>
+     </label>
+    </form>
+    <script>
+     var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}
+    </script>
+    <label class="md-header__button md-icon" for="__search">
+     <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5">
+      </path>
+     </svg>
+    </label>
+    <div class="md-search" data-md-component="search" role="dialog">
+     <label class="md-search__overlay" for="__search">
+     </label>
+     <div class="md-search__inner" role="search">
+      <form class="md-search__form" name="search">
+       <input aria-label="搜索" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="搜索" required="" spellcheck="false" type="text"/>
+       <label class="md-search__icon md-icon" for="__search">
+        <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+         <path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5">
+         </path>
+        </svg>
+        <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+         <path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z">
+         </path>
+        </svg>
+       </label>
+       <nav aria-label="查找" class="md-search__options">
+        <button aria-label="清空当前内容" class="md-search__icon md-icon" tabindex="-1" title="清空当前内容" type="reset">
+         <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
+          </path>
+         </svg>
+        </button>
+       </nav>
+       <div class="md-search__suggest" data-md-component="search-suggest">
+       </div>
+      </form>
+      <div class="md-search__output">
+       <div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+        <div class="md-search-result" data-md-component="search-result">
+         <div class="md-search-result__meta">
+          正在初始化搜索引擎
+         </div>
+         <ol class="md-search-result__list" role="presentation">
+         </ol>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </nav>
+  </header>
+  <div class="md-container" data-md-component="container">
+   <nav aria-label="标签" class="md-tabs" data-md-component="tabs">
+    <div class="md-grid">
+     <ul class="md-tabs__list">
+      <li class="md-tabs__item">
+       <a class="md-tabs__link" href="../..">
+        首页
+       </a>
+      </li>
+      <li class="md-tabs__item md-tabs__item--active">
+       <a class="md-tabs__link" href="../">
+        大模型
+       </a>
+      </li>
+      <li class="md-tabs__item">
+       <a class="md-tabs__link" href="../../%E9%9A%8F%E7%AC%94/">
+        随笔
+       </a>
+      </li>
+     </ul>
+    </div>
+   </nav>
+   <main class="md-main" data-md-component="main">
+    <div class="md-main__inner md-grid">
+     <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+      <div class="md-sidebar__scrollwrap">
+       <div class="md-sidebar__inner">
+        <nav aria-label="导航栏" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+         <label class="md-nav__title" for="__drawer">
+          <a aria-label="Action" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Action">
+           <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54">
+            </path>
+           </svg>
+          </a>
+          Action
+         </label>
+         <ul class="md-nav__list" data-md-scrollfix="">
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="../..">
+            <span class="md-ellipsis">
+             首页
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+           <input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+           <div class="md-nav__link md-nav__container">
+            <a class="md-nav__link" href="../">
+             <span class="md-ellipsis">
+              大模型
+             </span>
+            </a>
+            <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+             <span class="md-nav__icon md-icon">
+             </span>
+            </label>
+           </div>
+           <nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+            <label class="md-nav__title" for="__nav_2">
+             <span class="md-nav__icon md-icon">
+             </span>
+             大模型
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix="">
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../k3%E5%88%86%E6%9E%90/">
+               <span class="md-ellipsis">
+                Kimi K3 架构分析
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../being-h07/">
+               <span class="md-ellipsis">
+                Being-H0.7 论文解读
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../multi-teacher-opd/">
+               <span class="md-ellipsis">
+                Multi-Teacher OPD 论文解读
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../nft-loss/">
+               <span class="md-ellipsis">
+                RL 相关：NFT Loss
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../openpi/">
+               <span class="md-ellipsis">
+                π0 / openpi 代码分析
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../self-forcing/">
+               <span class="md-ellipsis">
+                Self Forcing / CSF 学习笔记
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../distillation/">
+               <span class="md-ellipsis">
+                生成模型蒸馏方法
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../cosmos-3/">
+               <span class="md-ellipsis">
+                Cosmos 3 原理学习
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../transfer-auto/">
+               <span class="md-ellipsis">
+                Transfer-Auto 输入输出
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../native-drive/">
+               <span class="md-ellipsis">
+                NativeDrive 论文解读
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../geo-auto/">
+               <span class="md-ellipsis">
+                GeoAuto 论文解读
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../discrete-action/">
+               <span class="md-ellipsis">
+                离散动作控制论文解读
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item md-nav__item--active">
+              <input checked="" class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+              <label class="md-nav__link md-nav__link--active" for="__toc" tabindex="">
+               <span class="md-ellipsis">
+                RL 通用策略提升论文解读
+               </span>
+               <span class="md-nav__icon md-icon">
+               </span>
+              </label>
+              <a class="md-nav__link md-nav__link--active" href="./">
+               <span class="md-ellipsis">
+                RL 通用策略提升论文解读
+               </span>
+              </a>
+              <nav aria-label="目录" class="md-nav md-nav--secondary">
+               <label class="md-nav__title" for="__toc">
+                <span class="md-nav__icon md-icon">
+                </span>
+                目录
+               </label>
+               <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_1">
+                  <span class="md-ellipsis">
+                   这篇论文到底在问什么
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_2">
+                  <span class="md-ellipsis">
+                   实验怎样把“泛化”拆清楚
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#rl">
+                  <span class="md-ellipsis">
+                   三种路线：并不是三种都在做同一种 RL
+                  </span>
+                 </a>
+                 <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+                  <li class="md-nav__item">
+                   <a class="md-nav__link" href="#fsft">
+                    <span class="md-ellipsis">
+                     FSFT：只把成功经验学进去
+                    </span>
+                   </a>
+                  </li>
+                  <li class="md-nav__item">
+                   <a class="md-nav__link" href="#bon-critic">
+                    <span class="md-ellipsis">
+                     BoN：策略不变，让 critic 在测试时选动作
+                    </span>
+                   </a>
+                  </li>
+                  <li class="md-nav__item">
+                   <a class="md-nav__link" href="#ogpo-critic">
+                    <span class="md-ellipsis">
+                     OGPO：把 critic 学到的评价蒸馏回策略
+                    </span>
+                   </a>
+                  </li>
+                 </ul>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_3">
+                  <span class="md-ellipsis">
+                   核心结果：从遗忘到泛化的转变
+                  </span>
+                 </a>
+                 <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+                  <li class="md-nav__item">
+                   <a class="md-nav__link" href="#ogpo">
+                    <span class="md-ellipsis">
+                     训练任务：三种方法都能提升，但 OGPO 最强
+                    </span>
+                   </a>
+                  </li>
+                  <li class="md-nav__item">
+                   <a class="md-nav__link" href="#critic-guided">
+                    <span class="md-ellipsis">
+                     未见任务：critic-guided 方法随任务规模出现正向泛化
+                    </span>
+                   </a>
+                  </li>
+                 </ul>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_4">
+                  <span class="md-ellipsis">
+                   哪种多样性决定了哪种泛化
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_5">
+                  <span class="md-ellipsis">
+                   未见物体上的迁移并不是均匀发生的
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#critic">
+                  <span class="md-ellipsis">
+                   Critic 本身应该怎样设计
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#bon">
+                  <span class="md-ellipsis">
+                   BoN 的收益与推理成本必须一起看
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#libero">
+                  <span class="md-ellipsis">
+                   LIBERO：同样配方没有产生同样的正向泛化
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#ood">
+                  <span class="md-ellipsis">
+                   参数更新范围：训练内收益与 OOD 遗忘的权衡
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_6">
+                  <span class="md-ellipsis">
+                   训练资源配置：不是数据、梯度越多越好
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_7">
+                  <span class="md-ellipsis">
+                   复现与计算成本
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_8">
+                  <span class="md-ellipsis">
+                   和离散动作头那篇论文怎样一起理解
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_9">
+                  <span class="md-ellipsis">
+                   对通用策略后训练的实际启示
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_10">
+                  <span class="md-ellipsis">
+                   论文还没有证明什么
+                  </span>
+                 </a>
+                </li>
+                <li class="md-nav__item">
+                 <a class="md-nav__link" href="#_11">
+                  <span class="md-ellipsis">
+                   资料来源
+                  </span>
+                 </a>
+                </li>
+               </ul>
+              </nav>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../turingpai/">
+               <span class="md-ellipsis">
+                TuringPAI 视觉架构
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../%E4%B8%96%E7%95%8C%E6%A8%A1%E5%9E%8B/">
+               <span class="md-ellipsis">
+                世界模型：生成式 vs JEPA
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../3d-unet-llm/">
+               <span class="md-ellipsis">
+                3D U-Net 与 LLM 学习笔记
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../3d-unet-encoder/">
+               <span class="md-ellipsis">
+                3D U-Net：从 300 层 CT 到 3D 卷积与 Encoder 用法
+               </span>
+              </a>
+             </li>
+             <li class="md-nav__item">
+              <a class="md-nav__link" href="../%E8%B5%84%E6%96%99%E9%93%BE%E6%8E%A5/">
+               <span class="md-ellipsis">
+                学习资料链接收藏
+               </span>
+              </a>
+             </li>
+            </ul>
+           </nav>
+          </li>
+          <li class="md-nav__item md-nav__item--nested">
+           <input class="md-nav__toggle md-toggle" id="__nav_3" type="checkbox"/>
+           <div class="md-nav__link md-nav__container">
+            <a class="md-nav__link" href="../../%E9%9A%8F%E7%AC%94/">
+             <span class="md-ellipsis">
+              随笔
+             </span>
+            </a>
+           </div>
+           <nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+            <label class="md-nav__title" for="__nav_3">
+             <span class="md-nav__icon md-icon">
+             </span>
+             随笔
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix="">
+            </ul>
+           </nav>
+          </li>
+         </ul>
+        </nav>
+       </div>
+      </div>
+     </div>
+     <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+      <div class="md-sidebar__scrollwrap">
+       <div class="md-sidebar__inner">
+        <nav aria-label="目录" class="md-nav md-nav--secondary">
+         <label class="md-nav__title" for="__toc">
+          <span class="md-nav__icon md-icon">
+          </span>
+          目录
+         </label>
+         <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_1">
+            <span class="md-ellipsis">
+             这篇论文到底在问什么
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_2">
+            <span class="md-ellipsis">
+             实验怎样把“泛化”拆清楚
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#rl">
+            <span class="md-ellipsis">
+             三种路线：并不是三种都在做同一种 RL
+            </span>
+           </a>
+           <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+            <li class="md-nav__item">
+             <a class="md-nav__link" href="#fsft">
+              <span class="md-ellipsis">
+               FSFT：只把成功经验学进去
+              </span>
+             </a>
+            </li>
+            <li class="md-nav__item">
+             <a class="md-nav__link" href="#bon-critic">
+              <span class="md-ellipsis">
+               BoN：策略不变，让 critic 在测试时选动作
+              </span>
+             </a>
+            </li>
+            <li class="md-nav__item">
+             <a class="md-nav__link" href="#ogpo-critic">
+              <span class="md-ellipsis">
+               OGPO：把 critic 学到的评价蒸馏回策略
+              </span>
+             </a>
+            </li>
+           </ul>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_3">
+            <span class="md-ellipsis">
+             核心结果：从遗忘到泛化的转变
+            </span>
+           </a>
+           <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+            <li class="md-nav__item">
+             <a class="md-nav__link" href="#ogpo">
+              <span class="md-ellipsis">
+               训练任务：三种方法都能提升，但 OGPO 最强
+              </span>
+             </a>
+            </li>
+            <li class="md-nav__item">
+             <a class="md-nav__link" href="#critic-guided">
+              <span class="md-ellipsis">
+               未见任务：critic-guided 方法随任务规模出现正向泛化
+              </span>
+             </a>
+            </li>
+           </ul>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_4">
+            <span class="md-ellipsis">
+             哪种多样性决定了哪种泛化
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_5">
+            <span class="md-ellipsis">
+             未见物体上的迁移并不是均匀发生的
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#critic">
+            <span class="md-ellipsis">
+             Critic 本身应该怎样设计
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#bon">
+            <span class="md-ellipsis">
+             BoN 的收益与推理成本必须一起看
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#libero">
+            <span class="md-ellipsis">
+             LIBERO：同样配方没有产生同样的正向泛化
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#ood">
+            <span class="md-ellipsis">
+             参数更新范围：训练内收益与 OOD 遗忘的权衡
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_6">
+            <span class="md-ellipsis">
+             训练资源配置：不是数据、梯度越多越好
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_7">
+            <span class="md-ellipsis">
+             复现与计算成本
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_8">
+            <span class="md-ellipsis">
+             和离散动作头那篇论文怎样一起理解
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_9">
+            <span class="md-ellipsis">
+             对通用策略后训练的实际启示
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_10">
+            <span class="md-ellipsis">
+             论文还没有证明什么
+            </span>
+           </a>
+          </li>
+          <li class="md-nav__item">
+           <a class="md-nav__link" href="#_11">
+            <span class="md-ellipsis">
+             资料来源
+            </span>
+           </a>
+          </li>
+         </ul>
+        </nav>
+       </div>
+      </div>
+     </div>
+     <div class="md-content" data-md-component="content">
+      <article class="md-content__inner md-typeset">
+       <nav class="md-tags">
+        <span class="md-tag">
+         强化学习
+        </span>
+        <span class="md-tag">
+         VLA
+        </span>
+        <span class="md-tag">
+         π0.5
+        </span>
+        <span class="md-tag">
+         策略泛化
+        </span>
+       </nav>
+       <h1 id="rl-generalist">
+        RL 通用机器人策略提升论文解读：任务多样性与 Critic 为什么缺一不可
+       </h1>
+       <p>
+        论文：
+        <strong>
+         Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement
+        </strong>
+        ，Michal Korniak、Marco Bagatella、Ralf Römer 等，来自 ETH Zurich、MPI for Intelligent Systems、TUM、University of Warsaw、CMU、UC Berkeley、Amazon FAR、Physical Intelligence 等机构，arXiv:2611.06905v1，2026-11-04。本文依据作者公开的 57 页预印本、项目主页和代码仓库整理，重点解释三种后训练路线、任务多样性 scaling、critic 的作用，以及“泛化提升”结论的适用边界。
+       </p>
+       <blockquote>
+        <p>
+         <strong>
+          一句话：当后训练任务从 1 个扩展到 144 个时，OGPO 和 BoN 不仅能改善训练任务，还能在 MolmoSpaces 的未见场景、未见物体上最高提升 58 和 39 个百分点；FSFT 也能学会训练任务，却更容易遗忘。任务多样性提供可迁移经验，critic 负责把这些经验转成更可靠的动作选择，但 LIBERO 上没有出现同样的正向泛化，所以结论不是“RL 能泛化到任意任务”。
+         </strong>
+        </p>
+       </blockquote>
+       <h2 id="_1">
+        这篇论文到底在问什么
+       </h2>
+       <p>
+        通用机器人策略已经能通过预训练覆盖许多任务，但部署时通常仍需要后训练来提高可靠性。常见做法是围绕一个部署任务采集在线经验，再针对这个任务优化。
+       </p>
+       <p>
+        这会带来一个矛盾：
+       </p>
+       <ul>
+        <li>
+         基础模型本来是 generalist；
+        </li>
+        <li>
+         单任务后训练却可能把它变成 specialist；
+        </li>
+        <li>
+         目标任务变好了，其他任务反而退化。
+        </li>
+       </ul>
+       <p>
+        论文因此把问题改成：
+        <strong>
+         能否同时在多个任务上做在线后训练，让同一个策略既提升所有训练任务，又提升没有参与后训练的相关任务？
+        </strong>
+       </p>
+       <p>
+        这里要区分两个目标：
+       </p>
+       <ol>
+        <li>
+         <strong>
+          Generalist improvement on training tasks：
+         </strong>
+         一批训练任务共同提升，而不是只擅长其中一个。
+        </li>
+        <li>
+         <strong>
+          Generalization beyond training tasks：
+         </strong>
+         未见场景、未见物体或未见任务也提升，而不只是避免遗忘。
+        </li>
+       </ol>
+       <p>
+        第二个目标才是这篇论文最值得关注的地方。
+       </p>
+       <h2 id="_2">
+        实验怎样把“泛化”拆清楚
+       </h2>
+       <p>
+        论文主实验使用
+        <strong>
+         MolmoSpaces pick suite
+        </strong>
+        ，基础策略是
+        <strong>
+         π0.5
+        </strong>
+        。任务由“操作物体 × 场景”组成，因此可以分别控制两种变化：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          Scene diversity：
+         </strong>
+         同一个物体放在不同视觉和布局环境中，主要影响外观鲁棒性。
+        </li>
+        <li>
+         <strong>
+          Object diversity：
+         </strong>
+         操作不同物体，更可能改变抓取位置、接触关系和运动策略。
+        </li>
+       </ul>
+       <p>
+        训练任务规模从 1、4、16、64 扩展到 144。除特殊的单任务专家设置外，
+        <code>
+         k²
+        </code>
+        个任务对应
+        <code>
+         k
+        </code>
+        个物体 ×
+        <code>
+         k
+        </code>
+        个场景；各 split 逐级包含，并把基础策略平均初始成功率控制在约 30%，避免“任务越多，平均值变化只是因为任务变简单”。
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           评估轴
+          </th>
+          <th>
+           测试内容
+          </th>
+          <th>
+           回答的问题
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           <strong>
+            Training tasks
+           </strong>
+          </td>
+          <td>
+           参与在线后训练的任务
+          </td>
+          <td>
+           多任务一起学是否有效
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            Unseen scenes
+           </strong>
+          </td>
+          <td>
+           训练过物体的新场景
+          </td>
+          <td>
+           是否能迁移视觉与布局鲁棒性
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            Unseen objects
+           </strong>
+          </td>
+          <td>
+           六个从未进入任何训练 split 的物体
+          </td>
+          <td>
+           是否能迁移操作策略
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        最终评估使用每个任务 32 条 episode、3 个训练 seed，并报告均值与 95% stratified bootstrap 置信区间。
+       </p>
+       <p>
+        论文还使用
+        <strong>
+         LIBERO-90
+        </strong>
+        做补充实验。LIBERO 的任务之间在运动、目标和环境上差异更大，无法像 MolmoSpaces 那样精确控制多样性，这个对照后来成为非常重要的负面结果。
+       </p>
+       <h2 id="rl">
+        三种路线：并不是三种都在做同一种 RL
+       </h2>
+       <p>
+        论文比较的是三类利用在线经验的机制。标题虽然写 RL，但 FSFT 本质是筛选成功轨迹后的监督微调，BoN 甚至可以完全冻结策略，因此不能把它们都理解成 PPO。
+       </p>
+       <p>
+        <img alt="通用策略后训练协议：多任务采样、共享经验池、三种更新方式和分轴评估" src="overview.svg"/>
+       </p>
+       <p>
+        <em>
+         图：论文的通用后训练协议。来源：作者项目主页。
+        </em>
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           方法
+          </th>
+          <th>
+           策略是否更新
+          </th>
+          <th>
+           Critic 的作用
+          </th>
+          <th>
+           推理时怎样得到动作
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           <strong>
+            FSFT：Filtered Supervised Fine-Tuning
+           </strong>
+          </td>
+          <td>
+           是，主实验全量更新 VLA
+          </td>
+          <td>
+           不使用 learned critic
+          </td>
+          <td>
+           基础策略直接输出动作
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            BoN：Best-of-N
+           </strong>
+          </td>
+          <td>
+           否，基础策略冻结
+          </td>
+          <td>
+           给候选 action chunk 打分
+          </td>
+          <td>
+           采样 N 个候选，执行 Q 值最高者
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            OGPO：Off-Policy Generative Policy Optimization
+           </strong>
+          </td>
+          <td>
+           是，本文实现只训练 action expert
+          </td>
+          <td>
+           既学习环境价值，又指导策略更新
+          </td>
+          <td>
+           <strong>
+            评估时 N = 1，直接输出策略动作
+           </strong>
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <h3 id="fsft">
+        FSFT：只把成功经验学进去
+       </h3>
+       <p>
+        每个任务采集 rollout，保留成功 episode，再用标准 π0.5 flow-matching loss 更新整个策略，包括 VLM backbone、vision encoder 和 action expert。
+       </p>
+       <p>
+        优点是不需学习价值函数，训练管线接近 SFT；缺点是成功轨迹只告诉模型“过去什么动作有效”，没有显式比较不同动作的相对价值，容易把策略推向训练分布内的特定行为。
+       </p>
+       <h3 id="bon-critic">
+        BoN：策略不变，让 critic 在测试时选动作
+       </h3>
+       <p>
+        BoN 冻结 π0.5，训练
+        <code>
+         Q(s, a, c)
+        </code>
+        和
+        <code>
+         V(s, c)
+        </code>
+        。每次决策从策略采样多个完整 action chunk，由 critic 排序，再执行最优候选。
+       </p>
+       <p>
+        它的 critic 不直接读取原始图像，而是读取：
+       </p>
+       <ul>
+        <li>
+         π0.5 最后一层 prefix token embedding 的 mean pooling；
+        </li>
+        <li>
+         proprioceptive state；
+        </li>
+        <li>
+         展平的 action chunk。
+        </li>
+       </ul>
+       <p>
+        基础策略冻结使 prefix embedding 可以在采集时计算并缓存，critic 训练成本因此明显降低。奖励采用 time-to-success：每步
+        <code>
+         −1
+        </code>
+        ，成功为
+        <code>
+         0
+        </code>
+        ；Q、V 使用 H-step TD/SARSA 风格目标，并用 ensemble 最小值抑制过度乐观。
+       </p>
+       <p>
+        BoN 是判断“critic 本身是否能泛化”的最干净实验：
+        <strong>
+         没有策略参数更新，若未见物体也变好，收益只能来自 critic 对动作的评价与选择。
+        </strong>
+       </p>
+       <h3 id="ogpo-critic">
+        OGPO：把 critic 学到的评价蒸馏回策略
+       </h3>
+       <p>
+        OGPO 同时训练 critic 和策略。它对同一个状态采样一组 denoising/action 序列，利用 critic 计算 group-relative advantage，再用 PPO-style clipped update 提高高价值生成轨迹的似然。
+       </p>
+       <p>
+        本文实现还使用：
+       </p>
+       <ul>
+        <li>
+         成功样本的 BC loss 和 success oversampling；
+        </li>
+        <li>
+         conservative advantages，缓解早期 critic 不准造成的激进更新；
+        </li>
+        <li>
+         Q-variance reduction；
+        </li>
+        <li>
+         冻结 backbone，只训练 action expert。
+        </li>
+       </ul>
+       <p>
+        一个容易忽略的重点是：
+        <strong>
+         OGPO 数据采集时使用 N = 32 的 BoN，但最终评估使用 N = 1。
+        </strong>
+        它把 critic 的指导写回策略，因此部署时不必像 BoN 那样一直承担 32 候选采样成本。
+       </p>
+       <h2 id="_3">
+        核心结果：从遗忘到泛化的转变
+       </h2>
+       <p>
+        <img alt="MolmoSpaces 上训练任务、未见场景、未见物体的 scaling 曲线" src="scaling.svg"/>
+       </p>
+       <p>
+        <em>
+         图：随着训练任务数增加，critic-guided 方法的未见任务表现明显增强。来源：作者项目主页。
+        </em>
+       </p>
+       <h3 id="ogpo">
+        训练任务：三种方法都能提升，但 OGPO 最强
+       </h3>
+       <p>
+        在训练分布内，FSFT、BoN、OGPO 都能超过基础策略，但 critic-guided 方法更强：
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           设置
+          </th>
+          <th style="text-align: right;">
+           OGPO 相对 FSFT 的领先
+          </th>
+          <th style="text-align: right;">
+           BoN 相对 FSFT 的领先
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           单任务后训练
+          </td>
+          <td style="text-align: right;">
+           +53 pp
+          </td>
+          <td style="text-align: right;">
+           +26 pp
+          </td>
+         </tr>
+         <tr>
+          <td>
+           多任务后训练
+          </td>
+          <td style="text-align: right;">
+           +43～50 pp
+          </td>
+          <td style="text-align: right;">
+           +15～21 pp
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        不过，多任务 generalist 并没有完全超过单任务专家：左端单任务专家的平均表现仍略高一些。因此，论文证明的是“多任务共同提升可行且效率更高”，不是“多任务模型在所有任务上都优于专门专家”。
+       </p>
+       <p>
+        在 16 个任务上，一次多任务 BoN 后训练与 16 次单任务后训练达到相近的多任务表现时，前者在匹配数据采集预算下需要
+        <strong>
+         2.9 倍更少的梯度步数
+        </strong>
+        。通用后训练的优势之一是把适配成本摊到一批任务上。
+       </p>
+       <h3 id="critic-guided">
+        未见任务：critic-guided 方法随任务规模出现正向泛化
+       </h3>
+       <p>
+        单任务后训练经常在未见物体上遗忘，在未见场景上也只有有限收益。随着任务增加，OGPO 和 BoN 逐渐从遗忘转向超过基础策略：
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           评估轴
+          </th>
+          <th style="text-align: right;">
+           相对基础策略的最高提升
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           <strong>
+            Unseen scenes
+           </strong>
+          </td>
+          <td style="text-align: right;">
+           <strong>
+            +58 pp
+           </strong>
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            Unseen objects
+           </strong>
+          </td>
+          <td style="text-align: right;">
+           <strong>
+            +39 pp
+           </strong>
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        FSFT 也能改善训练任务，但未见任务上的提升明显更弱。这个结果把两个要素分开了：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          任务多样性 scaling
+         </strong>
+         ：提供覆盖不同场景和操作策略的在线经验；
+        </li>
+        <li>
+         <strong>
+          Critic learning
+         </strong>
+         ：利用这些经验形成可迁移的动作评价，而不只是记住成功轨迹。
+        </li>
+       </ul>
+       <h2 id="_4">
+        哪种多样性决定了哪种泛化
+       </h2>
+       <p>
+        论文进一步把 scene 和 object diversity 分开 scaling：要么只增加同一物体的场景数，要么只增加每物体一个场景的不同物体数。
+       </p>
+       <p>
+        <img alt="分别扩展场景多样性和物体多样性后的泛化差异" src="generalization.svg"/>
+       </p>
+       <p>
+        <em>
+         图：多样性沿哪个轴扩展，通常就沿哪个轴迁移；物体多样性整体更关键。来源：作者项目主页。
+        </em>
+       </p>
+       <p>
+        主要结论是：
+       </p>
+       <ol>
+        <li>
+         <strong>
+          场景多样性最帮助新场景。
+         </strong>
+         BoN 和 FSFT 在未见场景上分别最高提升 36.5 和 31 个百分点，但扩展到 16 个场景仍几乎不能让未见物体超过基础策略。
+        </li>
+        <li>
+         <strong>
+          物体多样性最帮助新物体。
+         </strong>
+         增加物体后，策略学到的不只是外观变化，还包括不同抓取策略。
+        </li>
+        <li>
+         <strong>
+          只有扩展物体多样性在两个评估轴上都超过基础策略。
+         </strong>
+         如果目标是获得新的 manipulation strategy，单纯增加相似场景并不够。
+        </li>
+        <li>
+         在每轴同为 8 个任务的预算下，沿目标轴多样性的优势为：未见场景 +6.6 pp，未见物体 +9.4 pp。
+        </li>
+       </ol>
+       <p>
+        因此，“多放一些任务”不是充分条件。更准确的工程设计是：
+        <strong>
+         目标泛化轴是什么，就要在训练分布中覆盖对应的变化和解决策略。
+        </strong>
+       </p>
+       <h2 id="_5">
+        未见物体上的迁移并不是均匀发生的
+       </h2>
+       <p>
+        论文发现 critic-guided 方法的迁移与物体形状、抓取方式相似性高度相关：
+       </p>
+       <ul>
+        <li>
+         训练包含 spatula 后，fork 和 knife 更早受益，因为它们的抓取动作相似；
+        </li>
+        <li>
+         从 64 到 144 个任务时，新增盐/胡椒罐、皂液器、马克杯和果蔬，瓶状物体的迁移明显增强；
+        </li>
+        <li>
+         没有相近训练物体的类别，提升很有限，甚至可能退化。
+        </li>
+       </ul>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           方法与未见物体
+          </th>
+          <th style="text-align: right;">
+           64 → 144 任务的成功率变化
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           BoN：atomizer
+          </td>
+          <td style="text-align: right;">
+           0.29 → 0.42
+          </td>
+         </tr>
+         <tr>
+          <td>
+           BoN：wine bottle
+          </td>
+          <td style="text-align: right;">
+           0.24 → 0.44
+          </td>
+         </tr>
+         <tr>
+          <td>
+           OGPO：atomizer
+          </td>
+          <td style="text-align: right;">
+           0.42 → 0.58
+          </td>
+         </tr>
+         <tr>
+          <td>
+           OGPO：wine bottle
+          </td>
+          <td style="text-align: right;">
+           0.09 → 0.12
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        这里有一个很有用的区别：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          BoN 冻结策略，较远分布上的遗忘更少。
+         </strong>
+         wine bottle 上能恢复到约 0.44。
+        </li>
+        <li>
+         <strong>
+          OGPO 更新策略，在相近物体上收益更大，但在部分较远物体上可能退化。
+         </strong>
+         wine bottle 只有约 0.12，FSFT 与 OGPO 在该类别都可能低于基础策略。
+        </li>
+       </ul>
+       <p>
+        所以“OGPO 总体最强”不等于它在每个物体、每个分布上都优于 BoN。
+        <strong>
+         策略更新提供更强适配，也带来更强的分布漂移风险。
+        </strong>
+       </p>
+       <h2 id="critic">
+        Critic 本身应该怎样设计
+       </h2>
+       <p>
+        论文用 BoN 做了较系统的 critic 消融：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          BroNet residual MLP 优于普通 MLP：
+         </strong>
+         提升超过 10 个百分点。
+        </li>
+        <li>
+         <strong>
+          TD + regression 最稳定：
+         </strong>
+         在本文多任务设置中优于 Monte Carlo 和 classification 变体。
+        </li>
+        <li>
+         <strong>
+          Distributional critic 扩展性较差：
+         </strong>
+         作者推测不同任务的 return distribution 差异过大，使多任务学习更困难。
+        </li>
+        <li>
+         <strong>
+          预训练 critic 不一定值得：
+         </strong>
+         它只在最初阶段领先，一轮后优势消失，随后甚至落后从头训练的 critic，可能存在 plasticity 损失。
+        </li>
+       </ul>
+       <p>
+        这些结果支持一个实用起点：从简单的 TD regression critic、BroNet 和 ensemble 开始，而不是一开始就引入更复杂的分布式价值建模或跨任务 critic 预训练。
+       </p>
+       <h2 id="bon">
+        BoN 的收益与推理成本必须一起看
+       </h2>
+       <p>
+        BoN 默认采样 32 个 action chunk。成功率随 N 增长，但 N = 32 相比 N = 8、16 的增益已经有限，延迟却明显增加。
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th style="text-align: right;">
+           候选数 N
+          </th>
+          <th style="text-align: right;">
+           单次 BoN step 延迟，GH200
+          </th>
+          <th style="text-align: right;">
+           相对 N = 1
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td style="text-align: right;">
+           1
+          </td>
+          <td style="text-align: right;">
+           146.3 ms
+          </td>
+          <td style="text-align: right;">
+           1.00×
+          </td>
+         </tr>
+         <tr>
+          <td style="text-align: right;">
+           8
+          </td>
+          <td style="text-align: right;">
+           232.9 ms
+          </td>
+          <td style="text-align: right;">
+           1.59×
+          </td>
+         </tr>
+         <tr>
+          <td style="text-align: right;">
+           16
+          </td>
+          <td style="text-align: right;">
+           325.2 ms
+          </td>
+          <td style="text-align: right;">
+           2.22×
+          </td>
+         </tr>
+         <tr>
+          <td style="text-align: right;">
+           32
+          </td>
+          <td style="text-align: right;">
+           510.7 ms
+          </td>
+          <td style="text-align: right;">
+           3.49×
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        论文在仿真中使用 N = 32 优先追求性能，但明确认为真机上
+        <strong>
+         N = 8 可能是更好的性能—延迟折中
+        </strong>
+        。如果部署对控制频率敏感，不能只抄主实验的 N = 32。
+       </p>
+       <p>
+        OGPO 则提供了另一条路：训练时使用 critic 和 BoN，最终策略评估时回到 N = 1。它的优势正是把价值指导内化，而不是永久保留候选排序成本。
+       </p>
+       <h2 id="libero">
+        LIBERO：同样配方没有产生同样的正向泛化
+       </h2>
+       <p>
+        这是阅读时不能略过的结果。
+       </p>
+       <p>
+        在 LIBERO-90 上，FSFT 和 BoN 都能改善训练任务，但在最多 64 个训练任务的范围内：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          未见任务上没有出现 MolmoSpaces 那样的正向泛化；
+         </strong>
+        </li>
+        <li>
+         FSFT 在未见任务上出现明显遗忘；
+        </li>
+        <li>
+         BoN 更好，主要表现为
+         <strong>
+          遗忘较少
+         </strong>
+         ，而不是显著提升未见任务。
+        </li>
+       </ul>
+       <p>
+        作者认为 LIBERO 的任务之间在环境、运动模式和目标上差异更大，任务关系更弱。这与 MolmoSpaces 的“相关但不同”任务分布不同。
+       </p>
+       <p>
+        因此，这篇论文真正证明的是：
+        <strong>
+         在具有合适结构关系的任务分布上，足够的多样性与 critic learning 可以产生泛化提升。
+        </strong>
+        它没有证明任意任务集合、任意差异程度都能获得同样结果。
+       </p>
+       <h2 id="ood">
+        参数更新范围：训练内收益与 OOD 遗忘的权衡
+       </h2>
+       <p>
+        FSFT 在 64 任务 MolmoSpaces 上比较了全量 VLA 微调与只训练 action expert：
+       </p>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           设置
+          </th>
+          <th>
+           训练任务与未见场景
+          </th>
+          <th style="text-align: right;">
+           未见物体相对基础策略
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           <strong>
+            全量 VLA 微调
+           </strong>
+          </td>
+          <td>
+           比 expert-only 高超过 12 pp
+          </td>
+          <td style="text-align: right;">
+           <strong>
+            −10.6 pp
+           </strong>
+          </td>
+         </tr>
+         <tr>
+          <td>
+           <strong>
+            只训练 action expert
+           </strong>
+          </td>
+          <td>
+           仅有小幅提升
+          </td>
+          <td style="text-align: right;">
+           −2.2 pp
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        全量微调更能吸收新经验，却也更容易改变通用表示并造成 OOD 遗忘。选择更新范围时，需要把“我想提升部署内任务”与“我必须保留开放世界能力”分开回答。
+       </p>
+       <h2 id="_6">
+        训练资源配置：不是数据、梯度越多越好
+       </h2>
+       <p>
+        论文的标准协议采用每任务每轮 20 条 episode、10 轮交替采集与训练；144 任务上的 BoN 和 OGPO 因尚未饱和扩展到 15 轮。主要观察包括：
+       </p>
+       <ul>
+        <li>
+         每轮采集更多数据有帮助，但收益递减，因此选择 K = 20；
+        </li>
+        <li>
+         更多梯度步不一定更好，在线 RL 的训练动态并不完全稳定；
+        </li>
+        <li>
+         在总数据和总计算固定时，分成更多轮“小批量采集 + 小批量更新”优于一次性收完再训练；
+        </li>
+        <li>
+         MolmoSpaces 策略每次预测 15 步动作、执行前 5 步再重新查询；LIBERO 对应为预测 10 步、执行 5 步。
+        </li>
+       </ul>
+       <p>
+        这些结果支持 batch online RL 的工程节奏：
+        <strong>
+         持续交替采集与更新，而不是把所有在线数据攒成一个大数据集后做一次长训练。
+        </strong>
+       </p>
+       <h2 id="_7">
+        复现与计算成本
+       </h2>
+       <table>
+        <thead>
+         <tr>
+          <th>
+           项目
+          </th>
+          <th>
+           论文设置或当前状态
+          </th>
+         </tr>
+        </thead>
+        <tbody>
+         <tr>
+          <td>
+           基础模型
+          </td>
+          <td>
+           π0.5；MolmoSpaces 使用
+           <code>
+            pi05_droid_jointpos
+           </code>
+           ，LIBERO 使用
+           <code>
+            pi05_libero
+           </code>
+          </td>
+         </tr>
+         <tr>
+          <td>
+           在线数据
+          </td>
+          <td>
+           全部在线采集，不依赖额外离线数据集
+          </td>
+         </tr>
+         <tr>
+          <td>
+           训练轮数
+          </td>
+          <td>
+           标准 10 轮；144 任务的 BoN / OGPO 为 15 轮
+          </td>
+         </tr>
+         <tr>
+          <td>
+           每轮采集
+          </td>
+          <td>
+           每任务 20 episodes
+          </td>
+         </tr>
+         <tr>
+          <td>
+           最终评估
+          </td>
+          <td>
+           每任务 32 episodes，3 seeds，95% bootstrap CI
+          </td>
+         </tr>
+         <tr>
+          <td>
+           计算资源
+          </td>
+          <td>
+           4× NVIDIA GH200 节点；单任务约 2～5 小时，最大多任务 run 约 200 小时
+          </td>
+         </tr>
+         <tr>
+          <td>
+           当前代码
+          </td>
+          <td>
+           仓库提供 π0.5 在 LIBERO-90 / MolmoSpaces 的最小实现，包含 FSFT 和 BoN
+          </td>
+         </tr>
+         <tr>
+          <td>
+           OGPO 代码
+          </td>
+          <td>
+           <strong>
+            截至本次阅读，README 仍写 “OGPO implementation is on its way”
+           </strong>
+          </td>
+         </tr>
+        </tbody>
+       </table>
+       <p>
+        论文正文称开源完整训练 pipeline，但当前公开仓库尚未覆盖 OGPO。准备复现最高性能路线时，需要先确认仓库是否已更新，而不能只根据论文的 reproducibility statement 判断。
+       </p>
+       <h2 id="_8">
+        和离散动作头那篇论文怎样一起理解
+       </h2>
+       <p>
+        两篇论文研究的是不同层次：
+       </p>
+       <ul>
+        <li>
+         <strong>
+          When Do Discrete Actions Make Good Continuous Controllers?
+         </strong>
+         关注动作怎样表示与生成，以及独立 token 的 factorization error。
+        </li>
+        <li>
+         <strong>
+          本篇
+         </strong>
+         关注已有 generalist policy 怎样通过多任务在线经验和 critic 继续提升，并迁移到相关新任务。
+        </li>
+       </ul>
+       <p>
+        BoN 的“采样多个 action chunk → critic 排序”原则上与离散或连续表示相容，比较的是完整动作序列的价值。OGPO 当前实现则依赖 flow policy 的 denoising likelihood、ODE-to-SDE 转换和 PPO-style 更新；如果迁移到 discrete flow，需要重新处理对应的概率与策略更新公式，不能只替换 action head 就直接复用。
+       </p>
+       <h2 id="_9">
+        对通用策略后训练的实际启示
+       </h2>
+       <p>
+        以下是基于论文结果整理的实验建议，不是作者给出的唯一配方。
+       </p>
+       <ol>
+        <li>
+         <strong>
+          先把评估拆成训练任务、未见场景、未见物体。
+         </strong>
+         只报告训练成功率会把“适配”误读成“泛化”，也无法发现遗忘。
+        </li>
+        <li>
+         <strong>
+          先设计任务分布，再讨论 RL 算法。
+         </strong>
+         如果目标是新物体，就要覆盖不同形状和操作策略；只增加同类场景很难补出新的抓取能力。
+        </li>
+        <li>
+         <strong>
+          把 BoN 作为低遗忘基线。
+         </strong>
+         它不改基础策略，适合检验 critic 是否能迁移，也适合对通用能力保留要求高的场景；部署可先从 N = 8 开始，而不是直接承担 N = 32 的延迟。
+        </li>
+        <li>
+         <strong>
+          把 OGPO 看作性能优先路线。
+         </strong>
+         它能把价值指导内化并在评估时回到 N = 1，但要逐类别检查较远分布上的退化，并确认当前代码是否已开放。
+        </li>
+        <li>
+         <strong>
+          FSFT 仍应保留为简单基线。
+         </strong>
+         它在训练任务上有效，也能帮助区分“在线数据本身有用”与“critic 额外带来泛化”。
+        </li>
+        <li>
+         <strong>
+          同时比较全量与 expert-only 更新。
+         </strong>
+         前者偏训练内收益，后者通常更保守；不要默认全量微调一定更符合 generalist 目标。
+        </li>
+        <li>
+         <strong>
+          从简单 critic 开始。
+         </strong>
+         TD regression、BroNet、ensemble 是论文中更可靠的组合；预训练 critic 和 distributional critic 并没有显示出预期的扩展优势。
+        </li>
+        <li>
+         <strong>
+          报告完整的部署成本。
+         </strong>
+         除了成功率，还应列出采集成本、训练时长、候选数、单步延迟和评估时是否需要 BoN。
+        </li>
+       </ol>
+       <h2 id="_10">
+        论文还没有证明什么
+       </h2>
+       <ol>
+        <li>
+         <strong>
+          没有真机验证。
+         </strong>
+         大规模实验受计算成本限制，全部发生在仿真中；真机上的安全性、实时性和分布偏移仍需单独验证。
+        </li>
+        <li>
+         <strong>
+          主要覆盖 manipulation pick suite。
+         </strong>
+         不能直接外推到 loco-manipulation、全身控制、自动驾驶或长时程多阶段任务。
+        </li>
+        <li>
+         <strong>
+          训练与测试任务需要相关。
+         </strong>
+         作者明确不追求任意任务泛化；LIBERO 的结果说明任务关系较弱时，正向泛化可能完全不出现。
+        </li>
+        <li>
+         <strong>
+          基础策略必须有非平凡的初始能力。
+         </strong>
+         任务 split 被构造为平均初始成功率约 30%，基础策略几乎不会做的困难任务不在研究范围内。
+        </li>
+        <li>
+         <strong>
+          不是所有物体都稳定受益。
+         </strong>
+         物体相似性决定迁移强弱，策略更新还可能在部分类别上造成遗忘。
+        </li>
+        <li>
+         <strong>
+          计算开销很大。
+         </strong>
+         最大多任务实验约 200 小时、使用 4× GH200 节点；这种方法是否划算，要与逐个任务适配、重新采集专家数据和简单 SFT 一起比较。
+        </li>
+        <li>
+         <strong>
+          最高性能方法的公开代码仍有缺口。
+         </strong>
+         当前仓库的 OGPO 尚未发布，完整复现需要等待或自行补实现。
+        </li>
+       </ol>
+       <p>
+        我对这篇论文的核心理解是：
+        <strong>
+         多任务在线经验提供“可迁移的证据”，critic 提供“跨状态与动作比较的标准”；只有两者同时成立，后训练才可能从单纯记住成功行为，变成能够指导相关新任务的价值学习。
+        </strong>
+       </p>
+       <h2 id="_11">
+        资料来源
+       </h2>
+       <ul>
+        <li>
+         <a href="https://arxiv.org/abs/2611.06905">
+          论文 arXiv 页面：Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement
+         </a>
+        </li>
+        <li>
+         <a href="https://arxiv.org/pdf/2611.06905">
+          论文 PDF
+         </a>
+        </li>
+        <li>
+         <a href="https://lasgroup.github.io/generalist-improvement/">
+          作者项目主页
+         </a>
+        </li>
+        <li>
+         <a href="https://github.com/lasgroup/generalist-improvement">
+          官方代码仓库
+         </a>
+        </li>
+        <li>
+         <a href="https://arxiv.org/abs/2605.03065">
+          OGPO: Sample Efficient Full-Finetuning of Generative Control Policies
+         </a>
+        </li>
+       </ul>
+       <p>
+        论文版本：arXiv:2611.06905v1；阅读与整理日期：2026-12-24。页面中的曲线图片来自作者项目主页，图意与数值以论文为准。
+       </p>
+      </article>
+     </div>
+     <script>
+      var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))
+     </script>
+    </div>
+    <button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+     <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z">
+      </path>
+     </svg>
+     回到页面顶部
+    </button>
+   </main>
+   <footer class="md-footer">
+    <div class="md-footer-meta md-typeset">
+     <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+       Made with
+       <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+        Material for MkDocs
+       </a>
+      </div>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <div class="md-dialog" data-md-component="dialog">
+   <div class="md-dialog__inner md-typeset">
+   </div>
+  </div>
+  <script id="__config" type="application/json">
+   {"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.top", "navigation.indexes", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}
+  </script>
+  <script src="../../assets/javascripts/bundle.d7400e89.min.js">
+  </script>
+  <script src="../../javascripts/mathjax.js">
+  </script>
+  <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+ </body>
+</html>
