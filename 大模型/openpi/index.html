@@ -56,6 +56,7 @@
 <li><a href="#reading">10. 关键文件阅读顺序</a></li>
 <li><a href="#questions">11. 待深入的问题</a></li>
 <li><a href="#pi1-architecture">12. π1 整体架构（2026-12-16）</a></li>
+<li><a href="#pi1-training-flow">13. π1 三类训练信号与 advantage 反馈流程</a></li>
 </ul>
 </div>
 
@@ -507,6 +508,14 @@ scripts/serve_policy.py                    websocket server</code></pre>
 <h2 id="pi1-architecture">12. π1 整体架构（2026-12-16）</h2>
 <p>π1 的理解 backbone、动作与视频生成专家、价值专家及 advantage 条件之间的关系如下：</p>
 <p><a href="assets/pi1-architecture.png"><img src="assets/pi1-architecture.png" alt="π1 整体架构：理解 backbone、动作与视频生成专家、价值专家及 advantage 条件"></a></p>
+
+<h2 id="pi1-training-flow">13. π1 三类训练信号与 advantage 反馈流程</h2>
+<p><a href="assets/pi1-training-flow.png"><img src="assets/pi1-training-flow.png" alt="π1 三类训练信号与 advantage 反馈流程"></a></p>
+<ul>
+<li><strong>动作与视频生成：</strong>真实动作 chunk 和真实未来视频 latent 分别进行 Flow Matching，不共享同一个 latent 空间。</li>
+<li><strong>理解 backbone：</strong>从图像、视频、文本和机器人 episode 学习视觉理解、任务级推理和运动级推理；具体数据配比和损失权重未公开。</li>
+<li><strong>价值专家：</strong>从示范、自主 rollout、人类纠正和任务结果学习 V / Q，形成 advantage 条件，再指导动作生成。</li>
+</ul>
 
     </article>
   </div>

@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title desc">
+  <title id="title">π1 三类训练信号与 advantage 反馈流程</title>
+  <desc id="desc">图像视频文本和机器人 episode 进入理解及生成专家，真实动作和未来视频用于 Flow Matching，任务经验和结果用于训练价值专家。价值专家形成 advantage 条件，反过来指导动作生成。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 Z" fill="#64748b"/></marker>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Noto Sans SC", sans-serif; fill: #172033; }
+      .title { font-size: 35px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #64748b; }
+      .tower-title { font-size: 25px; font-weight: 700; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-sub { font-size: 16px; fill: #58677b; }
+      .label { font-size: 16px; fill: #475569; }
+      .note { font-size: 17px; fill: #526075; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.6; marker-end: url(#arrow); }
+      .dash { fill: none; stroke: #a16207; stroke-width: 2.4; stroke-dasharray: 8 6; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="1160" fill="#ffffff"/>
+  <text x="56" y="60" class="title">π1：三类训练信号与 advantage 反馈流程</text>
+  <text x="56" y="96" class="subtitle">不是单一 action loss，而是理解、动作/视频生成、价值评估共同塑造策略</text>
+
+  <text x="56" y="140" class="box-sub">训练数据与目标</text>
+  <rect x="55" y="160" width="370" height="168" rx="16" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+  <text x="80" y="197" class="box-title">图像 / 视频 / 文本</text>
+  <text x="80" y="227" class="box-sub">语义、空间关系、指令</text>
+  <text x="80" y="255" class="box-sub">VQA、grounding、任务规划</text>
+  <text x="80" y="289" class="box-sub">→ 理解与推理目标</text>
+
+  <rect x="55" y="390" width="370" height="210" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="80" y="427" class="box-title">机器人 episode</text>
+  <text x="80" y="457" class="box-sub">多路相机 + 真实动作 chunk</text>
+  <text x="80" y="485" class="box-sub">真实未来视频 → VAE latent</text>
+  <text x="80" y="513" class="box-sub">plan / memory / subgoal</text>
+  <text x="80" y="541" class="box-sub">→ 动作与视频生成监督</text>
+  <text x="80" y="575" class="box-sub">加噪后学习 flow velocity</text>
+
+  <rect x="55" y="690" width="370" height="196" rx="16" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="80" y="727" class="box-title">任务经验与结果</text>
+  <text x="80" y="757" class="box-sub">示范 / 自主 rollout / 人类纠正</text>
+  <text x="80" y="785" class="box-sub">成功 / 失败 / 耗时 / return</text>
+  <text x="80" y="819" class="box-sub">→ V / Q 与 advantage 监督</text>
+  <text x="80" y="853" class="box-sub">不是只有“人怎么做”的示范</text>
+
+  <rect x="560" y="150" width="490" height="208" rx="19" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/>
+  <text x="805" y="195" text-anchor="middle" class="tower-title">理解 backbone</text>
+  <text x="805" y="231" text-anchor="middle" class="box-sub">视觉语言理解 + action-native 预训练</text>
+  <text x="805" y="267" text-anchor="middle" class="box-sub">任务级：plan / memory / 下一 subgoal</text>
+  <text x="805" y="297" text-anchor="middle" class="box-sub">运动级：subgoal → grounded action 描述</text>
+  <text x="805" y="327" text-anchor="middle" class="box-sub">具体数据配比与 loss 权重未公开</text>
+  <path class="edge" d="M425 244 H560"/>
+
+  <rect x="560" y="450" width="490" height="230" rx="19" fill="#f0fdf4" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="805" y="495" text-anchor="middle" class="tower-title">动作与视频生成专家</text>
+  <text x="805" y="531" text-anchor="middle" class="box-sub">Flow Matching</text>
+  <text x="805" y="567" text-anchor="middle" class="box-sub">真实动作 chunk → 连续动作生成</text>
+  <text x="805" y="597" text-anchor="middle" class="box-sub">真实未来视频 latent → 视频生成</text>
+  <text x="805" y="627" text-anchor="middle" class="box-sub">分别学习目标表示中的去噪速度场</text>
+  <text x="805" y="657" text-anchor="middle" class="box-sub">不是把动作编码成视频 latent</text>
+  <path class="edge" d="M425 495 H560"/>
+
+  <rect x="560" y="770" width="490" height="172" rx="19" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2.5"/>
+  <text x="805" y="815" text-anchor="middle" class="tower-title">价值专家</text>
+  <text x="805" y="851" text-anchor="middle" class="box-sub">从任务结果学习 V / Q</text>
+  <text x="805" y="881" text-anchor="middle" class="box-sub">估计状态与动作的有效性</text>
+  <text x="805" y="911" text-anchor="middle" class="box-sub">形成 advantage 条件</text>
+  <path class="edge" d="M425 788 H560"/>
+
+  <path class="edge" d="M805 358 V450"/>
+  <text x="825" y="411" class="label">推理上下文</text>
+
+  <path class="edge" d="M950 358 H1090 V770 H1050"/>
+  <text x="1090" y="580" text-anchor="middle" class="label">状态与推理表示</text>
+
+  <path class="dash" d="M1050 831 H1130 V626 H1050"/>
+  <rect x="1090" y="700" width="310" height="92" rx="14" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="1245" y="738" text-anchor="middle" class="box-title">Advantage 条件</text>
+  <text x="1245" y="767" text-anchor="middle" class="box-sub">引导更有效的动作生成</text>
+
+  <rect x="1170" y="390" width="340" height="126" rx="16" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="1340" y="429" text-anchor="middle" class="box-title">输出：机器人动作</text>
+  <text x="1340" y="459" text-anchor="middle" class="box-sub">关节 / 夹爪 / 底盘控制</text>
+  <text x="1340" y="489" text-anchor="middle" class="box-sub">用于真实任务执行</text>
+  <path class="edge" d="M1050 510 H1170"/>
+
+  <rect x="1170" y="548" width="340" height="104" rx="16" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="1340" y="586" text-anchor="middle" class="box-title">输出：未来视频</text>
+  <text x="1340" y="616" text-anchor="middle" class="box-sub">训练物理动态与任务进展</text>
+  <text x="1340" y="640" text-anchor="middle" class="box-sub">是否部署保留未明确</text>
+  <path class="edge" d="M1050 600 H1170"/>
+
+  <rect x="55" y="1000" width="1455" height="106" rx="15" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="80" y="1038" class="note"><tspan font-weight="700">策略优化闭环：</tspan>当前策略产生新经验 → 结果与 return 更新 V / Q → 重新形成 advantage → 再更新动作生成策略。</text>
+  <text x="80" y="1074" class="note">动作 / 视频 Flow Matching 与价值评估不是同一个 loss；官方尚未公开完整的数据配比和联合损失公式。</text>
+</svg>

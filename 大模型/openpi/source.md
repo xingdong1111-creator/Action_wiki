@@ -99,3 +99,11 @@ src/openpi/models_pytorch/pi0_pytorch.py
 ## π1（2026-12-16）：整体结构图
 
 [![π1 整体架构：理解 backbone、动作与视频生成专家、价值专家及 advantage 条件](assets/pi1-architecture.png)](assets/pi1-architecture.png)
+
+## π1：三类训练信号与 advantage 反馈流程
+
+[![π1 三类训练信号与 advantage 反馈流程](assets/pi1-training-flow.png)](assets/pi1-training-flow.png)
+
+- 动作与视频生成：真实动作 chunk 和真实未来视频 latent 分别进行 Flow Matching，不共享同一个 latent 空间。
+- 理解 backbone：从图像、视频、文本和机器人 episode 学习视觉理解、任务级推理和运动级推理；具体数据配比和损失权重未公开。
+- 价值专家：从示范、自主 rollout、人类纠正和任务结果学习 V / Q，形成 advantage 条件，再指导动作生成。
