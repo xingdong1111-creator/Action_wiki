@@ -20,7 +20,7 @@
   <text x="56" y="60" class="title">π1 整体架构：理解、生成、价值三类专家</text>
   <text x="56" y="96" class="subtitle">Action-native 多模态预训练 · 任务级 / 运动级推理 · Advantage-conditioned action generation</text>
 
-  <text x="56" y="140" class="box-sub">外部输入</text>
+  <text x="56" y="140" class="box-sub">初始输入与循环上下文</text>
   <rect x="55" y="160" width="330" height="100" rx="15" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
   <text x="80" y="197" class="box-title">用户目标 / 复杂指令</text>
   <text x="80" y="226" class="box-sub">例如：把 groceries 收好</text>
@@ -33,7 +33,7 @@
   <rect x="55" y="452" width="330" height="112" rx="15" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
   <text x="80" y="489" class="box-title">Running context</text>
   <text x="80" y="518" class="box-sub">当前 plan / memory</text>
-  <text x="80" y="544" class="box-sub">已完成步骤与任务进度</text>
+  <text x="80" y="544" class="box-sub">初始给定，后续由模型生成并更新</text>
 
   <rect x="470" y="140" width="530" height="336" rx="20" fill="#eff6ff" stroke="#3b82f6" stroke-width="2.5"/>
   <text x="735" y="185" text-anchor="middle" class="tower-title">理解 backbone（VLM，8B）</text>
@@ -50,6 +50,8 @@
   <path class="edge" d="M385 210 H440 V272 H470"/>
   <path class="edge" d="M385 356 H470"/>
   <path class="edge" d="M385 508 H440 V394 H470"/>
+  <path class="dash" d="M470 430 H435 V548 H385"/>
+  <text x="405" y="580" text-anchor="middle" class="label">任务级推理生成并回传 memory</text>
 
   <path class="edge" d="M735 476 V570"/>
   <rect x="760" y="498" width="300" height="48" rx="10" fill="#ffffff" stroke="#93c5fd"/>
